@@ -30,6 +30,14 @@ window.COURSE = {
         { fr: "Je travaille comme dentiste.", ru: "Я работаю стоматологом.", p: "je", fixed: true },
         { fr: "Je travaille en tant que dentiste.", ru: "Я работаю в качестве стоматолога.", p: "je", fixed: true }
       ] },
+    { inf: "s'appeler", group: 1, ru: "называться (меня зовут…)", note: "l → ll: je m'appelle, но nous nous appelons",
+      forms: { je: "m'appelle", tu: "t'appelles", il: "s'appelle", nous: "nous appelons", vous: "vous appelez", ils: "s'appellent" },
+      ruForms: { je: "меня зовут", tu: "тебя зовут", il: "его зовут", elle: "её зовут", nous: "нас зовут", vous: "вас зовут", ils: "их зовут", elles: "их зовут" },
+      examples: [
+        { fr: "Je m'appelle Alice.", ru: "Меня зовут Алиса.", p: "je", fixed: true },
+        { fr: "Comment tu t'appelles ?", ru: "Как тебя зовут?", v: "t'appelles" },
+        { fr: "Comment vous vous appelez ?", ru: "Как вас зовут?", v: "vous appelez" }
+      ] },
     { inf: "habiter", group: 1, ru: "жить",
       forms: { je: "habite", tu: "habites", il: "habite", nous: "habitons", vous: "habitez", ils: "habitent" },
       ruForms: { je: "я живу", tu: "ты живёшь", il: "он живёт", elle: "она живёт", nous: "мы живём", vous: "вы живёте", ils: "они живут", elles: "они живут" },
@@ -100,13 +108,19 @@ window.COURSE = {
 
   // национальности: м.р. / ж.р. (и язык = форма м.р.: je parle français)
   nations: [
-    { m: "français", f: "française", rm: "француз", rf: "француженка", lang: "по-французски" },
-    { m: "russe", f: "russe", rm: "русский", rf: "русская", lang: "по-русски" },
-    { m: "anglais", f: "anglaise", rm: "англичанин", rf: "англичанка", lang: "по-английски" },
-    { m: "italien", f: "italienne", rm: "итальянец", rf: "итальянка", lang: "по-итальянски" },
-    { m: "espagnol", f: "espagnole", rm: "испанец", rf: "испанка", lang: "по-испански" },
-    { m: "allemand", f: "allemande", rm: "немец", rf: "немка", lang: "по-немецки" },
-    { m: "japonais", f: "japonaise", rm: "японец", rf: "японка", lang: "по-японски" }
+    { m: "français", f: "française", rm: "француз", rf: "француженка", lang: "по-французски", rpl: "французы", rfpl: "француженки", home: ["France", "Paris", "Lyon"] },
+    { m: "russe", f: "russe", rm: "русский", rf: "русская", lang: "по-русски", rpl: "русские", rfpl: "русские", home: ["Russie", "Moscou"] },
+    { m: "anglais", f: "anglaise", rm: "англичанин", rf: "англичанка", lang: "по-английски", rpl: "англичане", rfpl: "англичанки", home: ["Angleterre", "Londres"] },
+    { m: "italien", f: "italienne", rm: "итальянец", rf: "итальянка", lang: "по-итальянски", rpl: "итальянцы", rfpl: "итальянки", home: ["Italie", "Rome"] },
+    { m: "espagnol", f: "espagnole", rm: "испанец", rf: "испанка", lang: "по-испански", rpl: "испанцы", rfpl: "испанки", home: ["Espagne"] },
+    { m: "allemand", f: "allemande", rm: "немец", rf: "немка", lang: "по-немецки", rpl: "немцы", rfpl: "немки", home: ["Allemagne"] },
+    { m: "japonais", f: "japonaise", rm: "японец", rf: "японка", lang: "по-японски", rpl: "японцы", rfpl: "японки", home: ["Japon"] },
+    // урок 2: у этих национальностей нет «своего» языка — в фразы про языки они не попадают
+    { m: "américain", f: "américaine", rm: "американец", rf: "американка", noLang: true, rpl: "американцы", rfpl: "американки", home: ["États-Unis", "New York"] },
+    { m: "mexicain", f: "mexicaine", rm: "мексиканец", rf: "мексиканка", noLang: true, rpl: "мексиканцы", rfpl: "мексиканки", home: ["Mexique"] },
+    { m: "canadien", f: "canadienne", rm: "канадец", rf: "канадка", noLang: true, rpl: "канадцы", rfpl: "канадки", home: ["Canada"] },
+    { m: "autrichien", f: "autrichienne", rm: "австриец", rf: "австрийка", noLang: true, rpl: "австрийцы", rfpl: "австрийки", home: ["Autriche"] },
+    { m: "suisse", f: "suisse", rm: "швейцарец", rf: "швейцарка", noLang: true, rpl: "швейцарцы", rfpl: "швейцарки", home: ["Suisse"] }
   ],
   themes: ["Приветствия", "Вопросы", "Анкета", "Семья", "Профессии", "Дом и вещи", "Город", "Еда", "Время", "Досуг", "Национальности и языки", "Полезные слова", "Притяжательные", "Предлоги места", "Фразы"],
 
@@ -137,6 +151,10 @@ window.COURSE = {
     { theme: "Профессии", w: "photographe", g: "m", both: true, pl: "photographes", ru: "фотограф", rupl: "фотографы", rg: "m", ins: "фотографом" },
     { theme: "Профессии", w: "musicien", g: "m", pl: "musiciens", ru: "музыкант", rupl: "музыканты", rg: "m", ins: "музыкантом", pair: "musicienne" },
     { theme: "Профессии", w: "musicienne", g: "f", pl: "musiciennes", ru: "музыкант", rupl: "музыканты", rg: "f", ins: "музыкантом", pair: "musicien" },
+    { theme: "Профессии", w: "assistant", g: "m", pl: "assistants", ru: "ассистент", rupl: "ассистенты", ins: "ассистентом", pair: "assistante", rg: "m" },
+    { theme: "Профессии", w: "assistante", g: "f", pl: "assistantes", ru: "ассистентка", rupl: "ассистентки", ins: "ассистенткой", pair: "assistant", rg: "f" },
+    { theme: "Профессии", w: "directeur", g: "m", pl: "directeurs", ru: "директор", rupl: "директора", ins: "директором", pair: "directrice", rg: "m" },
+    { theme: "Профессии", w: "directrice", g: "f", pl: "directrices", ru: "директор (ж.)", rupl: "директора (ж.)", ins: "директором", pair: "directeur", rg: "m" },
     { theme: "Профессии", w: "vendeuse", g: "f", pl: "vendeuses", ru: "продавщица", rupl: "продавщицы", ins: "продавщицей", pair: "vendeur", rg: "f" },
 
     { theme: "Дом и вещи", w: "maison", g: "f", pl: "maisons", ru: "дом", rupl: "дома", rg: "m" },
@@ -159,6 +177,7 @@ window.COURSE = {
     { theme: "Город", w: "restaurant", g: "m", pl: "restaurants", ru: "ресторан", rupl: "рестораны", rg: "m", rin: "в ресторане" },
     { theme: "Город", w: "musée", g: "m", pl: "musées", ru: "музей", rupl: "музеи", rg: "m", rin: "в музее" },
     { theme: "Город", w: "magasin", g: "m", pl: "magasins", ru: "магазин", rupl: "магазины", rg: "m", rin: "в магазине" },
+    { theme: "Город", w: "hôpital", g: "m", pl: "hôpitaux", ru: "больница", rupl: "больницы", rg: "f", rin: "в больнице" },
     { theme: "Город", w: "hôtel", g: "m", pl: "hôtels", ru: "гостиница", rupl: "гостиницы", rg: "f", rin: "в гостинице" },
 
     { theme: "Еда", w: "pain", g: "m", noPl: true, ru: "хлеб", rg: "m" },
@@ -217,7 +236,13 @@ window.COURSE = {
     { name: "Moscou", kind: "city", ru: "в Москву" , ruIn: "в Москве" },
     { name: "Londres", kind: "city", ru: "в Лондон" , ruIn: "в Лондоне" },
     { name: "Rome", kind: "city", ru: "в Рим" , ruIn: "в Риме" },
-    { name: "Lyon", kind: "city", ru: "в Лион", ruIn: "в Лионе" }
+    { name: "Lyon", kind: "city", ru: "в Лион", ruIn: "в Лионе" },
+    { name: "Angleterre", kind: "f", ru: "в Англию", ruIn: "в Англии" },
+    { name: "Suisse", kind: "f", ru: "в Швейцарию", ruIn: "в Швейцарии" },
+    { name: "Autriche", kind: "f", ru: "в Австрию", ruIn: "в Австрии" },
+    { name: "Mexique", kind: "m", ru: "в Мексику", ruIn: "в Мексике" },
+    { name: "Amsterdam", kind: "city", ru: "в Амстердам", ruIn: "в Амстердаме" },
+    { name: "New York", kind: "city", ru: "в Нью-Йорк", ruIn: "в Нью-Йорке" }
   ],
 
   vocab: [
@@ -273,7 +298,25 @@ window.COURSE = {
     { fr: "Comment allez-vous ?", ru: "Как вы?", theme: "Фразы" },
     { fr: "Comme ci, comme ça.", ru: "Так себе.", theme: "Фразы" },
     { fr: "Ça va aller.", ru: "Всё наладится.", theme: "Фразы" },
-    { fr: "J'ai des amis.", ru: "У меня есть друзья.", theme: "Фразы" }
+    { fr: "J'ai des amis.", ru: "У меня есть друзья.", theme: "Фразы" },
+    { fr: "bonsoir", ru: "добрый вечер", theme: "Приветствия" },
+    { fr: "coucou", ru: "приветик (самым близким)", theme: "Приветствия" },
+    { fr: "à bientôt", ru: "до скорого", theme: "Приветствия" },
+    { fr: "adieu", ru: "прощай (навсегда)", theme: "Приветствия" },
+    { fr: "enchanté", ru: "очень приятно (говорит мужчина)", theme: "Приветствия" },
+    { fr: "enchantée", ru: "очень приятно (говорит женщина)", theme: "Приветствия" },
+    { fr: "Et toi ?", ru: "А ты? / А тебя?", theme: "Приветствия" },
+    { fr: "Et vous ?", ru: "А вы? / А вас?", theme: "Приветствия" },
+    { fr: "aussi", ru: "тоже", theme: "Полезные слова" },
+    { fr: "incroyable", ru: "невероятно", theme: "Полезные слова" },
+    { fr: "super", ru: "супер, отлично", theme: "Полезные слова" },
+    { fr: "maintenant", ru: "сейчас", theme: "Полезные слова" },
+    { fr: "ensemble", ru: "вместе", theme: "Полезные слова" },
+    { fr: "avec", ru: "с (вместе с)", theme: "Полезные слова" },
+    { fr: "ça", ru: "это (разг.)", theme: "Полезные слова" },
+    { fr: "Qui est-ce ?", ru: "Кто это?", theme: "Вопросы" },
+    { fr: "Il y a…", ru: "есть, находится", theme: "Фразы" },
+    { fr: "Qu'est-ce qu'il y a… ?", ru: "Что есть / что находится…?", theme: "Вопросы" }
   ],
 
   // предлоги места: tr — как читается, ipa — международная транскрипция
@@ -301,6 +344,347 @@ window.COURSE = {
     musée: ["музея", "музеем", "музее"], magasin: ["магазина", "магазином", "магазине"], hôtel: ["гостиницы", "гостиницей", "гостинице"],
     école: ["школы", "школой", "школе"], gare: ["вокзала", "вокзалом", "вокзале"]
   },
+
+  // ================================================================
+  //  ДОМАШКА ПО УРОКАМ (из «Script leçon 1–5»)
+  //  konspekt: { t:"h" } заголовок · { t:"text" } пояснение · { t:"ex", fr, ru } фраза со звуком
+  //            { t:"verb", inf } таблица глагола · { t:"chips", items:[…] } слова-кнопки со звуком
+  //  phrases — фразы урока (слушать, повторять, диктант)
+  //  words   — слова из словарика (как в разделе «Словарик»)
+  //  dialogs — lines: { s:"A"|"B", fr, ru, alt:[…] }, me — чью роль играешь, mono — только слушать
+  //            quiz: вопросы на понимание после прослушивания
+  //  compose — мини-текст: задание, план и образец
+  // ================================================================
+  homework: [
+    { n: 1, fr: "Bonjour !", ru: "Знакомство", topics: "Приветствия · être · s'appeler · tu и vous · прощания",
+      konspekt: [
+        { t: "h", ru: "Здороваемся" },
+        { t: "ex", fr: "Bonjour !", ru: "Здравствуйте! / Добрый день!" },
+        { t: "ex", fr: "Bonsoir !", ru: "Добрый вечер!" },
+        { t: "ex", fr: "Salut !", ru: "Привет! (друзьям)" },
+        { t: "ex", fr: "Coucou !", ru: "Приветик! (самым близким)" },
+        { t: "h", ru: "Знакомимся" },
+        { t: "ex", fr: "Comment tu t'appelles ?", ru: "Как тебя зовут?" },
+        { t: "ex", fr: "Comment vous vous appelez ?", ru: "Как вас зовут?" },
+        { t: "ex", fr: "Je m'appelle Alice.", ru: "Меня зовут Алиса." },
+        { t: "ex", fr: "Je suis Alex. Et vous ?", ru: "Я Алекс. А вы?" },
+        { t: "ex", fr: "Enchanté ! Enchantée !", ru: "Очень приятно! (говорит мужчина / женщина)" },
+        { t: "text", ru: "<b>tu</b> — другу, ребёнку, близким. <b>vous</b> — незнакомому, старшему или сразу нескольким людям." },
+        { t: "text", ru: "Женщина пишет <b>enchantée</b> (+e), мужчина — <b>enchanté</b>. Звучат одинаково." },
+        { t: "verb", inf: "être" },
+        { t: "verb", inf: "s'appeler" },
+        { t: "h", ru: "Прощаемся" },
+        { t: "ex", fr: "Au revoir !", ru: "До свидания!" },
+        { t: "ex", fr: "À bientôt !", ru: "До скорого!" },
+        { t: "ex", fr: "Adieu !", ru: "Прощай! (навсегда)" }
+      ],
+      phrases: [
+        { fr: "Bonjour, je m'appelle Alex.", ru: "Здравствуйте, меня зовут Алекс." },
+        { fr: "Comment vous vous appelez ?", ru: "Как вас зовут?" },
+        { fr: "Salut ! Comment tu t'appelles ?", ru: "Привет! Как тебя зовут?" },
+        { fr: "Je m'appelle Lucie. Et toi ?", ru: "Меня зовут Люси. А тебя?" },
+        { fr: "Je m'appelle Lucie aussi !", ru: "Меня тоже зовут Люси!" },
+        { fr: "Bonjour, je suis Alice. Enchantée !", ru: "Здравствуйте, я Алиса. Очень приятно!" },
+        { fr: "Tu es Alex ?", ru: "Ты Алекс?" },
+        { fr: "Vous êtes Alice ?", ru: "Вы Алиса?" },
+        { fr: "Nous sommes amis.", ru: "Мы друзья." },
+        { fr: "Il s'appelle Paul.", ru: "Его зовут Поль." },
+        { fr: "Elle s'appelle Marie.", ru: "Её зовут Мари." },
+        { fr: "Au revoir, à bientôt !", ru: "До свидания, до скорого!" }
+      ],
+      words: ["bonjour", "bonsoir", "salut", "coucou", "au revoir", "à bientôt", "adieu", "enchanté", "enchantée", "Et toi ?", "Et vous ?", "aussi", "incroyable", "oui", "non", "merci", "Je m'appelle…"],
+      dialogs: [
+        { title: "Знакомство на «вы»", roles: { A: "Алекс", B: "Алиса" }, me: "B", lines: [
+            { s: "A", fr: "Bonjour, je m'appelle Alex. Et vous ?", ru: "Здравствуйте, меня зовут Алекс. А вас?" },
+            { s: "B", fr: "Bonjour, je suis Alice. Enchantée !", ru: "Здравствуйте, я Алиса. Очень приятно!", alt: ["Bonjour, je m'appelle Alice. Enchantée !"] },
+            { s: "A", fr: "Enchanté !", ru: "Очень приятно!" },
+            { s: "B", fr: "Au revoir, Alex. À bientôt !", ru: "До свидания, Алекс. До скорого!" },
+            { s: "A", fr: "Au revoir !", ru: "До свидания!" } ],
+          quiz: [ { q: "Как зовут мужчину?", o: ["Alex", "Alice", "Lucie"], a: "Alex" },
+                  { q: "Что Алиса сказала после своего имени?", o: ["Enchantée !", "Coucou !", "Adieu !"], a: "Enchantée !" } ] },
+        { title: "Знакомство на «ты»", roles: { A: "девушка", B: "Люси" }, me: "B", lines: [
+            { s: "A", fr: "Salut ! Comment tu t'appelles ?", ru: "Привет! Как тебя зовут?" },
+            { s: "B", fr: "Salut ! Je m'appelle Lucie. Et toi ?", ru: "Привет! Меня зовут Люси. А тебя?" },
+            { s: "A", fr: "Je m'appelle Lucie aussi !", ru: "Меня тоже зовут Люси!" },
+            { s: "B", fr: "Incroyable !", ru: "Невероятно!", alt: ["Wow, incroyable !"] } ],
+          quiz: [ { q: "Что удивительного в этой встрече?", o: ["Обеих зовут Люси", "Они живут вместе", "Они сёстры"], a: "Обеих зовут Люси" } ] }
+      ],
+      compose: { task: "Напиши сообщение новой знакомой", plan: ["Поздоровайся", "Скажи, как тебя зовут", "Спроси, как зовут её (на «ты»)", "Скажи «очень приятно»", "Попрощайся до скорой встречи"],
+        model: [{ fr: "Salut !", ru: "Привет!" }, { fr: "Je m'appelle Lucie.", ru: "Меня зовут Люси." }, { fr: "Comment tu t'appelles ?", ru: "Как тебя зовут?" }, { fr: "Enchantée !", ru: "Очень приятно!" }, { fr: "À bientôt !", ru: "До скорого!" }] } },
+
+    { n: 2, fr: "Où habitez-vous ?", ru: "Национальности и города", topics: "Он → она · habiter · à / en / au / aux · Qui est-ce ? · 0–10",
+      konspekt: [
+        { t: "h", ru: "Национальность: он → она" },
+        { t: "text", ru: "Обычно ж.р. = м.р. + <b>e</b>. Немая согласная на конце начинает звучать: françai<b>s</b> → françai<b>se</b>." },
+        { t: "chips", items: ["français → française", "allemand → allemande", "japonais → japonaise", "espagnol → espagnole", "américain → américaine", "mexicain → mexicaine"] },
+        { t: "text", ru: "<b>-ien → -ienne</b> (n удваивается):" },
+        { t: "chips", items: ["italien → italienne", "canadien → canadienne", "autrichien → autrichienne"] },
+        { t: "text", ru: "Уже на <b>-e</b> — не меняется:" },
+        { t: "chips", items: ["russe → russe", "suisse → suisse"] },
+        { t: "ex", fr: "Je suis français. Elle est française.", ru: "Я француз. Она француженка." },
+        { t: "ex", fr: "Nous sommes français.", ru: "Мы французы." },
+        { t: "h", ru: "Où ? — Где?" },
+        { t: "verb", inf: "habiter" },
+        { t: "ex", fr: "Où habitez-vous ?", ru: "Где вы живёте?" },
+        { t: "ex", fr: "Où habites-tu ?", ru: "Где ты живёшь?" },
+        { t: "ex", fr: "J'habite à Paris, en France.", ru: "Я живу в Париже, во Франции." },
+        { t: "ex", fr: "Nous habitons à Moscou, en Russie.", ru: "Мы живём в Москве, в России." },
+        { t: "text", ru: "<b>à</b> + город · <b>en</b> + страна ж.р. · <b>au</b> + страна м.р. · <b>aux</b> + страна мн.ч." },
+        { t: "chips", items: ["en France", "en Russie", "en Italie", "au Canada", "au Brésil", "aux États-Unis"] },
+        { t: "h", ru: "Qui est-ce ? — Кто это?" },
+        { t: "ex", fr: "Qui est-ce ? C'est Alice.", ru: "Кто это? Это Алиса." },
+        { t: "ex", fr: "Ce sont Jean et Pierre.", ru: "Это Жан и Пьер." },
+        { t: "text", ru: "Один человек → <b>C'est…</b>, несколько → <b>Ce sont…</b>" },
+        { t: "h", ru: "Числа 0–10" },
+        { t: "chips", items: ["0 zéro", "1 un", "2 deux", "3 trois", "4 quatre", "5 cinq", "6 six", "7 sept", "8 huit", "9 neuf", "10 dix"] }
+      ],
+      phrases: [
+        { fr: "Je suis russe.", ru: "Я русская." },
+        { fr: "Elle est française.", ru: "Она француженка." },
+        { fr: "Il est italien, elle est italienne.", ru: "Он итальянец, она итальянка." },
+        { fr: "Nous sommes français.", ru: "Мы французы." },
+        { fr: "Où habitez-vous ?", ru: "Где вы живёте?" },
+        { fr: "Où habites-tu ?", ru: "Где ты живёшь?" },
+        { fr: "J'habite à Paris, en France.", ru: "Я живу в Париже, во Франции." },
+        { fr: "Nous habitons à Moscou, en Russie.", ru: "Мы живём в Москве, в России." },
+        { fr: "Maintenant, j'habite à Amsterdam, aux Pays-Bas.", ru: "Сейчас я живу в Амстердаме, в Нидерландах." },
+        { fr: "Nous habitons ensemble.", ru: "Мы живём вместе." },
+        { fr: "Qui est-ce ?", ru: "Кто это?" },
+        { fr: "C'est Lucie. Elle est française.", ru: "Это Люси. Она француженка." },
+        { fr: "Ce sont Alex et Mathilde. Ils sont anglais.", ru: "Это Алекс и Матильда. Они англичане." },
+        { fr: "Ils habitent à Londres, en Angleterre.", ru: "Они живут в Лондоне, в Англии." }
+      ],
+      words: ["français", "française", "russe", "anglais", "anglaise", "italien", "italienne", "allemand", "allemande", "espagnol", "espagnole", "japonais", "japonaise",
+        "américain", "américaine", "canadien", "canadienne", "suisse", "mexicain", "mexicaine", "Qui est-ce ?", "ça", "maintenant", "ensemble", "avec", "mais", "où"],
+      dialogs: [
+        { title: "Где вы живёте?", roles: { A: "собеседник", B: "ты" }, me: "B", lines: [
+            { s: "A", fr: "Où habitez-vous ?", ru: "Где вы живёте?" },
+            { s: "B", fr: "J'habite à Paris, en France. Et vous ?", ru: "Я живу в Париже, во Франции. А вы?" },
+            { s: "A", fr: "Maintenant, j'habite à Amsterdam, aux Pays-Bas.", ru: "Сейчас я живу в Амстердаме, в Нидерландах." },
+            { s: "B", fr: "Vous habitez à Amsterdam avec Jean et Marie ?", ru: "Вы живёте в Амстердаме с Жаном и Мари?" },
+            { s: "A", fr: "Oui, nous habitons ensemble.", ru: "Да, мы живём вместе." } ],
+          quiz: [ { q: "Где сейчас живёт собеседник?", o: ["à Amsterdam", "à Paris", "à Londres"], a: "à Amsterdam" },
+                  { q: "С кем он живёт?", o: ["avec Jean et Marie", "avec Lucie", "avec Alex et Mathilde"], a: "avec Jean et Marie" } ] },
+        { title: "Кто это на фото?", roles: { A: "подруга", B: "ты" }, me: "B", lines: [
+            { s: "A", fr: "Qui est-ce ?", ru: "Кто это?" },
+            { s: "B", fr: "C'est Lucie. Elle est française, mais elle habite à New York, aux États-Unis.", ru: "Это Люси. Она француженка, но живёт в Нью-Йорке, в США.", alt: ["Ça ? C'est Lucie. Elle est française, mais elle habite à New York, aux États-Unis."] },
+            { s: "A", fr: "Et ça, qui est-ce ?", ru: "А это кто?" },
+            { s: "B", fr: "Ce sont Alex et Mathilde. Ils sont anglais. Ils habitent à Londres, en Angleterre.", ru: "Это Алекс и Матильда. Они англичане. Они живут в Лондоне, в Англии." } ],
+          quiz: [ { q: "Где живёт Люси?", o: ["à New York", "à Paris", "à Londres"], a: "à New York" },
+                  { q: "Alex et Mathilde sont…", o: ["anglais", "français", "américains"], a: "anglais" } ] }
+      ],
+      compose: { task: "Расскажи о себе и о подруге", plan: ["Твоя национальность (Je suis…)", "Где ты живёшь: город и страна", "Представь подругу или друга (C'est…)", "Его / её национальность — не забудь род!", "Где он / она живёт"],
+        model: [{ fr: "Je suis russe.", ru: "Я русская." }, { fr: "J'habite à Moscou, en Russie.", ru: "Я живу в Москве, в России." }, { fr: "C'est Marie.", ru: "Это Мари." },
+          { fr: "Elle est française, mais elle habite à Londres, en Angleterre.", ru: "Она француженка, но живёт в Лондоне, в Англии." }] } },
+
+    { n: 3, fr: "Comment ça va ?", ru: "Профессии, aller, дела", topics: "Профессии он → она · travailler · артикли · aller · как дела",
+      konspekt: [
+        { t: "h", ru: "Профессии: он → она" },
+        { t: "chips", items: ["étudiant → étudiante", "assistant → assistante", "directeur → directrice", "acteur → actrice", "vendeur → vendeuse", "serveur → serveuse", "dentiste → dentiste"] },
+        { t: "text", ru: "После <b>être</b> профессия идёт <b>без артикля</b>: Je suis dentiste. Elle est serveuse." },
+        { t: "verb", inf: "travailler" },
+        { t: "ex", fr: "Je travaille comme dentiste.", ru: "Я работаю стоматологом." },
+        { t: "ex", fr: "Je travaille dans un hôpital.", ru: "Я работаю в больнице." },
+        { t: "h", ru: "Артикли" },
+        { t: "text", ru: "<b>un · une · des</b> — какой-то, один из. <b>le · la · les</b> — тот самый, конкретный." },
+        { t: "ex", fr: "C'est un secrétaire.", ru: "Это (какой-то) секретарь." },
+        { t: "ex", fr: "C'est le secrétaire de Pierre.", ru: "Это секретарь Пьера." },
+        { t: "ex", fr: "Ce sont des acteurs.", ru: "Это актёры." },
+        { t: "ex", fr: "Ce sont les acteurs de mon film préféré.", ru: "Это актёры из моего любимого фильма." },
+        { t: "verb", inf: "aller" },
+        { t: "ex", fr: "Je vais en France.", ru: "Я еду во Францию." },
+        { t: "ex", fr: "Il va à Paris.", ru: "Он едет в Париж." },
+        { t: "h", ru: "Comment ça va ?" },
+        { t: "ex", fr: "Comment vas-tu ?", ru: "Как ты?" },
+        { t: "ex", fr: "Comment allez-vous ?", ru: "Как вы?" },
+        { t: "ex", fr: "Comment va-t-il ?", ru: "Как он?" },
+        { t: "ex", fr: "Ça va ?", ru: "Как дела?" },
+        { t: "chips", items: ["super", "très bien", "bien", "comme ci, comme ça", "mal", "ça va aller"] }
+      ],
+      phrases: [
+        { fr: "Je suis étudiante.", ru: "Я студентка." },
+        { fr: "Il est serveur.", ru: "Он официант." },
+        { fr: "Elle est vendeuse.", ru: "Она продавщица." },
+        { fr: "Je travaille comme assistante.", ru: "Я работаю ассистенткой." },
+        { fr: "Je travaille dans un hôpital.", ru: "Я работаю в больнице." },
+        { fr: "C'est le secrétaire de Pierre.", ru: "Это секретарь Пьера." },
+        { fr: "Ce sont les acteurs de mon film préféré.", ru: "Это актёры из моего любимого фильма." },
+        { fr: "Comment vas-tu ?", ru: "Как ты?" },
+        { fr: "Je vais bien, merci. Et toi ?", ru: "У меня всё хорошо, спасибо. А ты?" },
+        { fr: "Comme ci, comme ça.", ru: "Так себе." },
+        { fr: "Ça va aller.", ru: "Всё наладится." },
+        { fr: "Je vais en France.", ru: "Я еду во Францию." },
+        { fr: "Nous allons à Paris.", ru: "Мы едем в Париж." }
+      ],
+      words: ["un étudiant", "une étudiante", "un assistant", "une assistante", "un directeur", "une directrice", "un acteur", "une actrice", "un vendeur", "une vendeuse",
+        "un serveur", "une serveuse", "un dentiste", "un médecin", "un secrétaire", "un hôpital", "comme", "en tant que", "bien", "très bien", "mal", "super", "Comme ci, comme ça.", "Ça va aller.", "Comment vas-tu ?", "Comment allez-vous ?"],
+      dialogs: [
+        { title: "Поль и Жак", roles: { A: "Жак", B: "Поль" }, me: "B", lines: [
+            { s: "A", fr: "Salut, Paul ! Comment vas-tu ?", ru: "Привет, Поль! Как ты?" },
+            { s: "B", fr: "Salut, Jacques ! Je vais bien, merci. Et toi ?", ru: "Привет, Жак! У меня всё хорошо, спасибо. А ты?" },
+            { s: "A", fr: "Ça va, ça va, merci. Tu es étudiant ?", ru: "Нормально, спасибо. Ты студент?" },
+            { s: "B", fr: "Non, je suis assistant. Et toi ?", ru: "Нет, я ассистент. А ты?" },
+            { s: "A", fr: "Je travaille comme médecin. Je travaille dans un hôpital.", ru: "Я работаю врачом. Я работаю в больнице." } ],
+          quiz: [ { q: "Кем работает Жак?", o: ["médecin", "assistant", "étudiant"], a: "médecin" },
+                  { q: "Где работает Жак?", o: ["dans un hôpital", "dans une banque", "dans un café"], a: "dans un hôpital" } ] },
+        { title: "В магазине", roles: { A: "покупатель", B: "ты" }, me: "B", lines: [
+            { s: "A", fr: "Bonjour ! Comment allez-vous ?", ru: "Здравствуйте! Как вы?" },
+            { s: "B", fr: "Très bien, merci. Et vous ?", ru: "Очень хорошо, спасибо. А вы?" },
+            { s: "A", fr: "Comme ci, comme ça. Vous êtes étudiante ?", ru: "Так себе. Вы студентка?" },
+            { s: "B", fr: "Non, je suis vendeuse. Je travaille dans un magasin.", ru: "Нет, я продавщица. Я работаю в магазине." },
+            { s: "A", fr: "Je suis acteur. Je vais à Paris.", ru: "Я актёр. Я еду в Париж." },
+            { s: "B", fr: "Super ! Au revoir !", ru: "Супер! До свидания!" } ],
+          quiz: [ { q: "Кем работает девушка?", o: ["vendeuse", "serveuse", "étudiante"], a: "vendeuse" },
+                  { q: "Куда едет актёр?", o: ["à Paris", "en France", "au Canada"], a: "à Paris" } ] }
+      ],
+      compose: { task: "Расскажи о работе: своей и знакомых", plan: ["Кто ты: профессия или студентка", "Где ты работаешь (dans un / une…)", "Знакомый: кто он и где работает", "Знакомая — женская форма профессии!", "Куда ты едешь (Je vais à / en…)"],
+        model: [{ fr: "Je suis étudiante.", ru: "Я студентка." }, { fr: "Je travaille comme assistante dans une banque.", ru: "Я работаю ассистенткой в банке." },
+          { fr: "Paul est serveur, il travaille dans un café.", ru: "Поль официант, он работает в кафе." }, { fr: "Marie est vendeuse, elle travaille dans un magasin.", ru: "Мари продавщица, она работает в магазине." },
+          { fr: "Je vais en France, à Paris.", ru: "Я еду во Францию, в Париж." }] } },
+
+    { n: 4, fr: "Quel âge avez-vous ?", ru: "Анкета и семья", topics: "11–69 · avoir · mon / ma / mes · вопросы · parler, préférer, aimer",
+      konspekt: [
+        { t: "h", ru: "Числа 11–69" },
+        { t: "chips", items: ["11 onze", "12 douze", "13 treize", "14 quatorze", "15 quinze", "16 seize", "17 dix-sept", "18 dix-huit", "19 dix-neuf", "20 vingt", "21 vingt et un", "22 vingt-deux", "30 trente", "40 quarante", "50 cinquante", "60 soixante"] },
+        { t: "text", ru: "21, 31, 41… — через <b>et un</b>, остальные — через дефис: vingt-deux, trente-cinq." },
+        { t: "verb", inf: "avoir" },
+        { t: "ex", fr: "J'ai une voiture.", ru: "У меня есть машина." },
+        { t: "ex", fr: "J'ai beaucoup d'amis.", ru: "У меня много друзей." },
+        { t: "ex", fr: "J'ai vingt-neuf ans.", ru: "Мне 29 лет." },
+        { t: "ex", fr: "Il a un an.", ru: "Ему 1 год." },
+        { t: "h", ru: "Мой, твой, его…" },
+        { t: "chips", items: ["mon sac", "ma voiture", "mes amis", "ton livre", "ta maison", "tes enfants", "son enfant", "sa voiture", "ses enfants", "notre maison", "votre maison", "leur stylo", "leurs stylos"] },
+        { t: "text", ru: "son / sa — по роду <b>предмета</b>, а не владельца. Ж.р. с гласной → <b>mon</b> amie, <b>mon</b> adresse." },
+        { t: "h", ru: "Вопросы" },
+        { t: "ex", fr: "Comment vous vous appelez ?", ru: "Как вас зовут?" },
+        { t: "ex", fr: "Qui est-ce ?", ru: "Кто это?" },
+        { t: "ex", fr: "Où travaillez-vous ?", ru: "Где вы работаете?" },
+        { t: "ex", fr: "Quel âge avez-vous ?", ru: "Сколько вам лет?" },
+        { t: "ex", fr: "Quel est votre prénom ?", ru: "Как ваше имя?" },
+        { t: "ex", fr: "Quelle est ton adresse ?", ru: "Какой у тебя адрес?" },
+        { t: "ex", fr: "Quel est votre numéro de téléphone ?", ru: "Какой у вас номер телефона?" },
+        { t: "ex", fr: "Dans quel pays habitez-vous ?", ru: "В какой стране вы живёте?" },
+        { t: "ex", fr: "Quelles langues parlez-vous ?", ru: "На каких языках вы говорите?" },
+        { t: "ex", fr: "Quel est ton film préféré ?", ru: "Какой твой любимый фильм?" },
+        { t: "text", ru: "<b>quel</b> м.р. · <b>quelle</b> ж.р. · <b>quels</b> м.р. мн.ч. · <b>quelles</b> ж.р. мн.ч." },
+        { t: "verb", inf: "parler" },
+        { t: "verb", inf: "préférer" },
+        { t: "verb", inf: "aimer" }
+      ],
+      phrases: [
+        { fr: "Bonjour ! Je m'appelle Lucie.", ru: "Привет! Меня зовут Люси." },
+        { fr: "J'ai vingt-cinq ans.", ru: "Мне 25 лет." },
+        { fr: "Je suis française, mais j'habite à Rome, en Italie.", ru: "Я француженка, но живу в Риме, в Италии." },
+        { fr: "Je travaille comme photographe.", ru: "Я работаю фотографом." },
+        { fr: "Mes parents habitent en France.", ru: "Мои родители живут во Франции." },
+        { fr: "Mon père est médecin et ma mère est musicienne.", ru: "Мой папа врач, а мама музыкант." },
+        { fr: "Mes loisirs sont la lecture et la musique.", ru: "Мои увлечения — чтение и музыка." },
+        { fr: "J'aime la nature et le sport.", ru: "Я люблю природу и спорт." },
+        { fr: "Quel âge avez-vous ?", ru: "Сколько вам лет?" },
+        { fr: "Quelle est votre adresse ?", ru: "Какой у вас адрес?" },
+        { fr: "Quelles langues parlez-vous ?", ru: "На каких языках вы говорите?" },
+        { fr: "Je parle français et anglais.", ru: "Я говорю по-французски и по-английски." },
+        { fr: "J'ai beaucoup d'amis.", ru: "У меня много друзей." },
+        { fr: "Quel est ton film préféré ?", ru: "Какой твой любимый фильм?" }
+      ],
+      words: ["un père", "une mère", "un frère", "une sœur", "un ami", "une amie", "un parent", "une voiture", "un loisir", "une langue", "un film", "une adresse", "un prénom", "un nom",
+        "un code postal", "un numéro de téléphone", "un pays", "beaucoup", "préféré", "quel", "quelle", "quels", "quelles", "comment", "mon", "ma", "mes", "son", "sa", "ses", "leur"],
+      dialogs: [
+        { title: "Текст: Люси о себе", mono: true, roles: { A: "Люси" }, lines: [
+            { s: "A", fr: "Bonjour ! Je m'appelle Lucie. J'ai vingt-cinq ans.", ru: "Привет! Меня зовут Люси. Мне 25 лет." },
+            { s: "A", fr: "Je suis française, mais j'habite à Rome, en Italie. Je travaille comme photographe.", ru: "Я француженка, но живу в Риме, в Италии. Я работаю фотографом." },
+            { s: "A", fr: "Mes parents habitent en France. Mon père est médecin et ma mère est musicienne.", ru: "Мои родители живут во Франции. Папа врач, а мама музыкант." },
+            { s: "A", fr: "Mes loisirs sont la lecture et la musique. J'aime la nature et le sport.", ru: "Мои увлечения — чтение и музыка. Я люблю природу и спорт." } ],
+          quiz: [ { q: "Quel âge a Lucie ?", o: ["25", "35", "29"], a: "25" },
+                  { q: "Où habite Lucie ?", o: ["à Rome", "à Paris", "à Lyon"], a: "à Rome" },
+                  { q: "Кем работает мама Люси?", o: ["musicienne", "médecin", "photographe"], a: "musicienne" },
+                  { q: "Что любит Люси?", o: ["la nature et le sport", "le café et le cinéma", "la musique et le sport"], a: "la nature et le sport" } ] },
+        { title: "Анкета: интервью", roles: { A: "журналист", B: "Люси" }, me: "B", lines: [
+            { s: "A", fr: "Bonjour ! Comment vous vous appelez ?", ru: "Здравствуйте! Как вас зовут?" },
+            { s: "B", fr: "Je m'appelle Lucie.", ru: "Меня зовут Люси." },
+            { s: "A", fr: "Quel âge avez-vous ?", ru: "Сколько вам лет?" },
+            { s: "B", fr: "J'ai vingt-cinq ans.", ru: "Мне 25 лет.", alt: ["J'ai 25 ans."] },
+            { s: "A", fr: "Où habitez-vous ?", ru: "Где вы живёте?" },
+            { s: "B", fr: "J'habite à Rome, en Italie.", ru: "Я живу в Риме, в Италии." },
+            { s: "A", fr: "Quelles langues parlez-vous ?", ru: "На каких языках вы говорите?" },
+            { s: "B", fr: "Je parle français et italien.", ru: "Я говорю по-французски и по-итальянски." },
+            { s: "A", fr: "Quel est votre film préféré ?", ru: "Какой ваш любимый фильм?" },
+            { s: "B", fr: "Mon film préféré est Amélie.", ru: "Мой любимый фильм — «Амели»." } ] }
+      ],
+      compose: { task: "Напиши о себе, как Люси", plan: ["Имя", "Возраст", "Национальность и где живёшь", "Работа (Je travaille comme…)", "Родители: где живут, кем работают", "Увлечения (Mes loisirs sont…)", "Что любишь (J'aime…)", "Языки (Je parle…)"],
+        model: [{ fr: "Bonjour ! Je m'appelle Lucie. J'ai vingt-cinq ans.", ru: "Привет! Меня зовут Люси. Мне 25 лет." }, { fr: "Je suis française, mais j'habite à Rome, en Italie.", ru: "Я француженка, но живу в Риме, в Италии." },
+          { fr: "Je travaille comme photographe.", ru: "Я работаю фотографом." }, { fr: "Mes parents habitent en France. Mon père est médecin et ma mère est musicienne.", ru: "Мои родители живут во Франции. Папа врач, а мама музыкант." },
+          { fr: "Mes loisirs sont la lecture et la musique. J'aime la nature et le sport.", ru: "Мои увлечения — чтение и музыка. Я люблю природу и спорт." }, { fr: "Je parle français, italien et anglais.", ru: "Я говорю по-французски, по-итальянски и по-английски." }] } },
+
+    { n: 5, fr: "Qu'est-ce que c'est ?", ru: "Что это и где", topics: "70–79 · что это? · да / нет · предлоги места · il y a",
+      konspekt: [
+        { t: "h", ru: "Числа 70–79: 60 + 10…19" },
+        { t: "chips", items: ["70 soixante-dix", "71 soixante et onze", "72 soixante-douze", "73 soixante-treize", "74 soixante-quatorze", "75 soixante-quinze", "76 soixante-seize", "77 soixante-dix-sept", "78 soixante-dix-huit", "79 soixante-dix-neuf"] },
+        { t: "h", ru: "Что это?" },
+        { t: "ex", fr: "Qu'est-ce que c'est ?", ru: "Что это?" },
+        { t: "ex", fr: "C'est quoi ça ?", ru: "Что это такое? (разг.)" },
+        { t: "ex", fr: "C'est une chaise.", ru: "Это стул." },
+        { t: "ex", fr: "Ce sont des chaises.", ru: "Это стулья." },
+        { t: "h", ru: "Вопрос «да / нет» — три способа" },
+        { t: "ex", fr: "Est-ce que c'est une chaise ?", ru: "Это стул?" },
+        { t: "ex", fr: "Est-ce une chaise ?", ru: "Это стул?" },
+        { t: "ex", fr: "C'est une chaise, n'est-ce pas ?", ru: "Это стул, не так ли?" },
+        { t: "h", ru: "Где?" },
+        { t: "chips", items: ["sur", "sous", "dans", "devant", "derrière", "entre", "à côté de", "en face de", "à gauche de", "à droite de", "au-dessus de", "au-dessous de"] },
+        { t: "ex", fr: "Où est la chaise ? La chaise est où ?", ru: "Где стул?" },
+        { t: "ex", fr: "La chaise est à gauche de la table.", ru: "Стул слева от стола." },
+        { t: "ex", fr: "Les fleurs sont dans le vase.", ru: "Цветы в вазе." },
+        { t: "ex", fr: "Le vase est sur la table, à côté de la bouteille.", ru: "Ваза на столе, рядом с бутылкой." },
+        { t: "text", ru: "de + le = <b>du</b> · de + la = <b>de la</b> · de + l' = <b>de l'</b>: à côté <b>du</b> vase." },
+        { t: "h", ru: "Il y a — есть, находится" },
+        { t: "ex", fr: "Il y a une chaise dans la chambre.", ru: "В комнате есть стул." },
+        { t: "ex", fr: "Il y a des fleurs sur la table.", ru: "На столе цветы." },
+        { t: "ex", fr: "Qu'est-ce qu'il y a sur la table ?", ru: "Что на столе?" },
+        { t: "text", ru: "<b>Il y a</b> + un / une / des — когда сообщаем, <b>что</b> где-то есть. <b>Le / la … est</b> — когда говорим, <b>где</b> конкретный предмет." }
+      ],
+      phrases: [
+        { fr: "C'est une chaise.", ru: "Это стул." },
+        { fr: "Ce sont des chaises.", ru: "Это стулья." },
+        { fr: "Qu'est-ce que c'est ?", ru: "Что это?" },
+        { fr: "Est-ce que c'est une table ?", ru: "Это стол?" },
+        { fr: "C'est un livre, n'est-ce pas ?", ru: "Это книга, не так ли?" },
+        { fr: "Où est la chaise ?", ru: "Где стул?" },
+        { fr: "La chaise est à gauche de la table.", ru: "Стул слева от стола." },
+        { fr: "Les fleurs sont dans le vase.", ru: "Цветы в вазе." },
+        { fr: "Le vase est sur la table, à côté de la bouteille.", ru: "Ваза на столе, рядом с бутылкой." },
+        { fr: "Il y a une chaise dans la chambre.", ru: "В комнате есть стул." },
+        { fr: "Il y a des fleurs sur la table.", ru: "На столе цветы." },
+        { fr: "Qu'est-ce qu'il y a sur la table ?", ru: "Что на столе?" }
+      ],
+      words: ["une chaise", "une table", "une fleur", "un vase", "une bouteille", "un livre", "un stylo", "un sac", "une boîte", "une chambre", "sur", "sous", "dans", "devant", "derrière",
+        "à côté de", "en face de", "à gauche de", "à droite de", "entre", "au-dessus de", "au-dessous de", "Qu'est-ce que c'est ?", "C'est quoi ça ?", "Est-ce que… ?", "n'est-ce pas ?", "Il y a…", "Qu'est-ce qu'il y a… ?"],
+      dialogs: [
+        { title: "Что это?", roles: { A: "подруга", B: "ты" }, me: "B", lines: [
+            { s: "A", fr: "Qu'est-ce que c'est ?", ru: "Что это?" },
+            { s: "B", fr: "C'est une chaise.", ru: "Это стул." },
+            { s: "A", fr: "Et ça ? Ce sont des fleurs ?", ru: "А это? Это цветы?" },
+            { s: "B", fr: "Oui, ce sont des fleurs. Elles sont dans le vase.", ru: "Да, это цветы. Они в вазе." },
+            { s: "A", fr: "Où est le vase ?", ru: "Где ваза?" },
+            { s: "B", fr: "Le vase est sur la table, à côté de la bouteille.", ru: "Ваза на столе, рядом с бутылкой." },
+            { s: "A", fr: "Qu'est-ce qu'il y a sous la table ?", ru: "Что под столом?" },
+            { s: "B", fr: "Il y a un sac sous la table.", ru: "Под столом сумка." } ],
+          quiz: [ { q: "Где ваза?", o: ["sur la table", "sous la table", "devant la chaise"], a: "sur la table" },
+                  { q: "Что под столом?", o: ["un sac", "une chaise", "des fleurs"], a: "un sac" } ] },
+        { title: "Это ручка, не так ли?", roles: { A: "подруга", B: "ты" }, me: "B", lines: [
+            { s: "A", fr: "Est-ce que c'est une boîte ?", ru: "Это коробка?" },
+            { s: "B", fr: "Non, c'est un sac.", ru: "Нет, это сумка." },
+            { s: "A", fr: "Et ça, c'est un stylo, n'est-ce pas ?", ru: "А это ручка, не так ли?" },
+            { s: "B", fr: "Oui, c'est un stylo. Il est sur la table.", ru: "Да, это ручка. Она на столе." },
+            { s: "A", fr: "Où sont les livres ?", ru: "Где книги?" },
+            { s: "B", fr: "Les livres sont dans le sac.", ru: "Книги в сумке." } ],
+          quiz: [ { q: "Где лежит ручка?", o: ["sur la table", "dans le sac", "sous la chaise"], a: "sur la table" },
+                  { q: "Где книги?", o: ["dans le sac", "sur la table", "dans la boîte"], a: "dans le sac" } ] }
+      ],
+      compose: { task: "Опиши свою комнату", plan: ["Dans ma chambre, il y a… (3–4 предмета)", "Где стоит стул (devant, à côté de…)", "Что на столе (Sur la table, il y a…)", "Где цветы / сумка / книги", "Спроси подругу: что у неё в комнате?"],
+        model: [{ fr: "Dans ma chambre, il y a une table, une chaise et un ordinateur.", ru: "В моей комнате есть стол, стул и компьютер." }, { fr: "La chaise est devant la table.", ru: "Стул перед столом." },
+          { fr: "Sur la table, il y a des livres et un vase.", ru: "На столе книги и ваза." }, { fr: "Les fleurs sont dans le vase. Mon sac est sous la chaise.", ru: "Цветы в вазе. Моя сумка под стулом." },
+          { fr: "Qu'est-ce qu'il y a dans ta chambre ?", ru: "Что есть в твоей комнате?" }] } }
+  ],
 
   lessons: {
     vocab: [
@@ -610,6 +994,50 @@ textarea.field { min-height: 110px; resize: vertical; }
 .lbl2 { font-weight: 800; color: var(--muted); margin-right: 4px; font-family: "Nunito", sans-serif; }
 .alt { font-size: 13px; color: var(--muted); }
 
+/* ---------- уроки: домашка ---------- */
+.row-note { font-weight: 700; font-size: 13px; }
+.lcar { display: grid; grid-auto-flow: column; grid-auto-columns: 158px; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 2px 16px 8px; scrollbar-width: none; }
+.lcar::-webkit-scrollbar { display: none; }
+.lcard { position: relative; overflow: hidden; height: 186px; border: 0; border-radius: 22px; background: var(--a); text-align: left; padding: 0; scroll-snap-align: start; }
+.lcard .ln { position: absolute; left: 12px; top: 12px; background: var(--card); border-radius: 12px 12px 12px 3px; padding: 2px 10px; font-size: 15px; }
+.lcard .lb { position: absolute; right: 10px; top: 13px; background: var(--ink); color: #fff; border-radius: 99px; padding: 2px 9px; font-size: 11.5px; font-weight: 900; }
+.lcard .lb.ok { background: var(--card); color: var(--green); }
+.lcard .lb.rv { background: var(--coral); }
+.lcard .lt { position: absolute; left: 8px; right: 8px; bottom: 8px; background: var(--card); border-radius: 16px; padding: 8px 10px 9px; display: grid; gap: 1px; }
+.lcard .lt b { font-size: 15px; font-weight: 900; line-height: 1.15; }
+.lcard .lt .fr { font-size: 12.5px; color: var(--muted); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dots, .steps-bar { display: flex; gap: 4px; margin-top: 5px; }
+.dots i { flex: 1; height: 5px; border-radius: 99px; background: #eee3d4; }
+.steps-bar { margin-top: 12px; gap: 5px; }
+.steps-bar i { flex: 1; height: 8px; border-radius: 99px; background: #f0ebe4; }
+.dots i.on, .steps-bar i.on { background: var(--green); }
+.st-fr { font-size: 13px; color: var(--muted); margin-left: 6px; }
+.hw-how { font-size: 13.5px; margin: 4px 0 2px; line-height: 1.4; }
+details.konsp { margin-top: 16px; background: var(--cream); }
+details.konsp .body { display: grid; gap: 4px; }
+details.konsp .k-h { margin-top: 12px; }
+details.konsp .note { margin: 2px 0; }
+details.konsp details.verb { margin-top: 6px; }
+.kchip { cursor: pointer; font-size: 15px; }
+.bub { display: flex; align-items: flex-start; gap: 10px; background: #f3efff; border-radius: 16px 16px 16px 4px; padding: 10px 12px; margin: 14px 28px 2px 0; }
+.bub .who { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: var(--violet); }
+.bub .fr { font-size: 17px; line-height: 1.25; }
+.bub .ru { font-size: 13px; color: var(--muted); }
+.mic-wrap { display: grid; justify-items: center; gap: 10px; text-align: center; margin-top: 4px; }
+.mic-wrap p { margin: 0; font-weight: 700; }
+.mic-wrap #heard { width: 100%; text-align: left; }
+.mic { width: 96px; height: 96px; border-radius: 50%; border: 0; background: var(--coral); color: #fff; display: grid; place-items: center; box-shadow: 0 6px 0 rgba(23,23,28,.15); }
+.mic svg { width: 40px; height: 40px; }
+.mic.on { background: var(--green); animation: pulse 1.2s ease-in-out infinite; }
+.mic.still { background: #e6dccd; color: var(--ink); box-shadow: none; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 16px rgba(23,166,83,.18); } }
+.plan ol { margin: 0; padding-left: 20px; display: grid; gap: 3px; font-size: 14.5px; }
+.ctext { min-height: 150px; font-size: 18px; margin-top: 12px; }
+#cres { display: grid; gap: 10px; margin-top: 12px; }
+#cres .msg.ai { font-size: 15px; }
+.tools .hint svg { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
+.tools .hint.on { background: var(--green); border-color: var(--green); color: #fff; }
+
 /* ---------- dock ---------- */
 .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, var(--bg) 70%, rgba(255,243,227,0)); }
 .dock.fb { background: var(--card); border-radius: 26px 26px 0 0; box-shadow: 0 -6px 30px rgba(23,23,28,.12); padding-top: 18px; }
@@ -692,7 +1120,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
 <script>
 (() => {
   const C = window.COURSE;
-  const VERSION = "16 · 20.11";
+  const VERSION = "17 · 15.12";
   const $app = document.getElementById("app");
   const $dock = document.getElementById("dock");
   const $dockIn = document.getElementById("dockIn");
@@ -715,7 +1143,10 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     calc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 4v6M4 7h6M14 7h6M5 15l4 4M9 15l-4 4M14 16h6M14 19h6"/></svg>',
     book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>',
     globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/></svg>',
-    mix: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l10 10h3M4 17h3l10-10h3"/></svg>'
+    mix: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l10 10h3M4 17h3l10-10h3"/></svg>',
+    mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h11v8H8l-4 3z"/><path d="M15 9h5v8l-3-2h-6v-2"/></svg>'
   };
 
   // ---------- декоративные формы ----------
@@ -753,7 +1184,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
 
   // ---------- storage ----------
   const KEY = "cahierA1.v1";
-  const blank = () => ({ xp: 0, streak: 0, lastDay: null, lessons: {}, srs: {}, items: {}, prefs: {}, best: {}, today: { d: null, n: 0 } });
+  const blank = () => ({ xp: 0, streak: 0, lastDay: null, lessons: {}, srs: {}, items: {}, prefs: {}, best: {}, hw: {}, today: { d: null, n: 0 } });
   let S = blank();
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -889,6 +1320,8 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   const RU_NOM = { je: "Я", tu: "Ты", il: "Он", elle: "Она", nous: "Мы", vous: "Вы", ils: "Они", elles: "Они" };
   const RU_GEN = { je: "меня", tu: "тебя", il: "него", elle: "неё", nous: "нас", vous: "вас", ils: "них", elles: "них" };
   const RU_DAT = { je: "Мне", tu: "Тебе", il: "Ему", elle: "Ей", nous: "Нам", vous: "Вам", ils: "Им", elles: "Им" };
+  const RU_ACC = { je: "Меня", tu: "Тебя", il: "Его", elle: "Её", nous: "Нас", vous: "Вас", ils: "Их", elles: "Их" };
+  const HELLO = [["Bonjour", "Здравствуйте"], ["Salut", "Привет"], ["Bonsoir", "Добрый вечер"]];
   const RU_GO = { je: "Я еду", tu: "Ты едешь", il: "Он едет", elle: "Она едет", nous: "Мы едем", vous: "Вы едете", ils: "Они едут", elles: "Они едут" };
   // притяжательные: [м.р., ж.р., мн.ч.]
   const FRP = { je: ["mon", "ma", "mes"], tu: ["ton", "ta", "tes"], il: ["son", "sa", "ses"], elle: ["son", "sa", "ses"],
@@ -909,8 +1342,9 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   // словарик: слова + существительные (с артиклем un/une — сразу виден род)
   const nounLabel = n => `${indefOf(n)} ${n.w}`;
   const NAT = C.nations || [];
-  const VOCAB = NAT.flatMap(x => x.m === x.f ? [{ fr: x.m, ru: `${x.rm} / ${x.rf}; ${x.lang}`, theme: "Национальности и языки" }] :
-    [{ fr: x.m, ru: `${x.rm}; ${x.lang} (язык)`, theme: "Национальности и языки" }, { fr: x.f, ru: x.rf, theme: "Национальности и языки" }]).concat(C.vocab).concat(C.nouns.map(n => ({ fr: nounLabel(n), ru: n.ru, theme: n.theme, noun: n })), (C.preps || []).map(x => ({ fr: x.de ? x.fr + " de" : x.fr, ru: x.ru, theme: "Предлоги места" })));
+  const LANG_I = NAT.map((x, i) => x.noLang ? -1 : i).filter(i => i >= 0);
+  const VOCAB = NAT.flatMap(x => x.m === x.f ? [{ fr: x.m, ru: `${x.rm} / ${x.rf}${x.noLang ? "" : "; " + x.lang}`, theme: "Национальности и языки" }] :
+    [{ fr: x.m, ru: `${x.rm}${x.noLang ? "" : `; ${x.lang} (язык)`}`, theme: "Национальности и языки" }, { fr: x.f, ru: x.rf, theme: "Национальности и языки" }]).concat(C.vocab).concat(C.nouns.map(n => ({ fr: nounLabel(n), ru: n.ru, theme: n.theme, noun: n })), (C.preps || []).map(x => ({ fr: x.de ? x.fr + " de" : x.fr, ru: x.ru, theme: "Предлоги места" })));
   const WORD = Object.fromEntries(VOCAB.map(w => [w.fr, w]));
 
   // ================================================================
@@ -934,8 +1368,8 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   const profsM = () => C.nouns.filter(n => n.theme === "Профессии" && n.g === "m");
   function profFor(p, n) { const pr = pairOf(n); if (p === "elle" && pr) return pr; if ((p === "je" || p === "tu") && pr && Math.random() < .5) return pr; return n; }
   const TPL = {
-    cest: { verb: "être", make: () => ["cest", pick(C.nouns.filter(n => n.theme !== "Анкета")).w],
-      build: ([, w]) => { const n = NOUN[w]; if (!n) return null; const a = indefOf(n);
+    cest: { verb: "être", make: () => ["cest", pick(C.nouns.filter(n => n.theme !== "Анкета" && !n.noPl)).w],
+      build: ([, w]) => { const n = NOUN[w]; if (!n || n.noPl) return null; const a = indefOf(n);
         return { fr: `C'est ${a} ${n.w}.`, ru: `Это ${n.ru}.`, slots: [{ w: a, k: "art" }, { w: n.w, k: "noun" }] }; } },
     cesont: { verb: "être", make: () => ["cesont", pick(C.nouns.filter(n => !n.noPl && n.theme !== "Анкета" && !["mari", "femme"].includes(n.w))).w],
       build: ([, w]) => { const n = NOUN[w]; if (!n || n.noPl) return null;
@@ -1006,8 +1440,8 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     nation: { verb: "être", make: () => { const p = pick(P4), g = p === "il" ? "m" : p === "elle" ? "f" : pick(["m", "f"]); return ["nation", p, String(rnd(0, NAT.length - 1)), g]; },
       build: ([, p, i, g]) => { const x = NAT[+i], v = VERB["être"]; if (!x || !v || !["m", "f"].includes(g)) return null; const w = x[g], f = formOf(v, p);
         return { fr: `${cap(pf(p, f))} ${w}.`, ru: `${RU_NOM[p]} ${g === "f" ? x.rf : x.rm}.`, slots: [{ w, k: "noun" }, { w: f, k: "verb" }] }; } },
-    langues: { verb: "parler", make: () => { const a = shuffle(NAT.map((_, i) => i)); return ["langues", pick(PRON), String(a[0]), Math.random() < .6 ? String(a[1]) : "-"]; },
-      build: ([, p, i, j]) => { const v = VERB.parler, x = NAT[+i], y = j !== "-" && NAT[+j]; if (!v || !x) return null; const f = formOf(v, p);
+    langues: { verb: "parler", make: () => { const a = shuffle(LANG_I); return ["langues", pick(PRON), String(a[0]), Math.random() < .6 ? String(a[1]) : "-"]; },
+      build: ([, p, i, j]) => { const v = VERB.parler, x = NAT[+i], y = j !== "-" && NAT[+j]; if (!v || !x || x.noLang || (y && y.noLang)) return null; const f = formOf(v, p);
         return { fr: `${cap(pf(p, f))} ${x.m}${y ? " et " + y.m : ""}.`, ru: `${cap(ruOf(v, p))} ${x.lang}${y ? " и " + y.lang : ""}.`, slots: [{ w: f, k: "verb" }, { w: x.m, k: "noun" }] }; } },
     aime: { verb: "aimer", make: () => ["aime", pick(PRON), pick(LIKES())], build: ([, p, w]) => likeBuild("aimer", p, w) },
     prefere: { verb: "préférer", make: () => ["prefere", pick(PRON), pick(LIKES())], build: ([, p, w]) => likeBuild("préférer", p, w) },
@@ -1022,8 +1456,82 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
         return { fr: `${cap(pf(p, f))} ${pr} ${name}.`, ru: `${cap(ruOf(v, p))} ${pl.ruIn}.`, slots: [{ w: f, k: "verb" }, { w: pr, k: "prep" }] }; } },
     travail: { verb: "travailler", make: () => { const p = pick(P4); return ["travail", p, profFor(p, pick(profsM().filter(n => n.ins))).w]; },
       build: ([, p, w]) => { const n = NOUN[w], v = VERB.travailler; if (!n || !n.ins || !v) return null; const f = formOf(v, p);
-        return { fr: `${cap(pf(p, f))} comme ${n.w}.`, ru: `${cap(ruOf(v, p))} ${n.ins}.`, slots: [{ w: f, k: "verb" }, { w: n.w, k: "noun" }] }; } }
+        return { fr: `${cap(pf(p, f))} comme ${n.w}.`, ru: `${cap(ruOf(v, p))} ${n.ins}.`, slots: [{ w: f, k: "verb" }, { w: n.w, k: "noun" }] }; } },
+    // урок 1: Il s'appelle Paul. · Salut ! Je m'appelle Lucie. Et toi ?
+    appel: { verb: "s'appeler", make: () => { const p = pick(P4), fem = p === "elle" ? true : p === "il" ? false : Math.random() < .5;
+        return ["appel", p, String(pick(FIRST.map((_, i) => i).filter(i => FEM_NAMES.includes(FIRST[i][0]) === fem)))]; },
+      build: ([, p, i]) => { const v = VERB["s'appeler"], x = FIRST[+i]; if (!v || !x || !RU_ACC[p]) return null; const fem = FEM_NAMES.includes(x[0]);
+        if ((p === "il" && fem) || (p === "elle" && !fem)) return null; const f = formOf(v, p);
+        return { fr: `${cap(pf(p, f))} ${x[0]}.`, ru: `${RU_ACC[p]} зовут ${x[1]}.`, slots: [{ w: f, k: "verb" }] }; } },
+    meet: { verb: "s'appeler", make: () => { const h = rnd(0, HELLO.length - 1); return ["meet", String(h), String(rnd(0, FIRST.length - 1)), h === 1 ? "tu" : pick(["vous", "tu"])]; },
+      build: ([, h, i, t]) => { const g = HELLO[+h], x = FIRST[+i]; if (!g || !x || !["vous", "tu"].includes(t) || (+h === 1 && t === "vous")) return null; const ty = t === "vous";
+        return { fr: `${g[0]} ! Je m'appelle ${x[0]}. ${ty ? "Et vous ?" : "Et toi ?"}`, ru: `${g[1]}! Меня зовут ${x[1]}. ${ty ? "А вас?" : "А тебя?"}`,
+          slots: [{ w: g[0], k: "w" }, { w: "m'appelle", k: "verb" }, { w: ty ? "vous" : "toi", k: "w" }] }; } },
+    // урок 2: C'est Lucie. Elle est française. · Ce sont Paul et Thomas. Ils sont russes.
+    cestqui: { verb: "être", make: () => { const k = pick(["m1", "f1", "m2", "f2"]), ids = shuffle(FIRST.map((_, i) => i).filter(i => FEM_NAMES.includes(FIRST[i][0]) === (k[0] === "f")));
+        return ["cestqui", k, String(rnd(0, NAT.length - 1)), String(ids[0]), String(ids[1])]; },
+      build: ([, k, ni, i, j]) => { const x = NAT[+ni], a = FIRST[+i], b = FIRST[+j]; if (!x || !a || !/^[mf][12]$/.test(k)) return null;
+        const fem = k[0] === "f", pl = k[1] === "2"; if (FEM_NAMES.includes(a[0]) !== fem) return null;
+        const nat = fem ? x.f : x.m;
+        if (!pl) return { fr: `C'est ${a[0]}. ${fem ? "Elle" : "Il"} est ${nat}.`, ru: `Это ${a[1]}. ${fem ? "Она" : "Он"} ${fem ? x.rf : x.rm}.`, slots: [{ w: "C'est", k: "w" }, { w: nat, k: "noun" }] };
+        if (!b || a === b || FEM_NAMES.includes(b[0]) !== fem) return null; const np = nat.endsWith("s") ? nat : nat + "s";
+        return { fr: `Ce sont ${a[0]} et ${b[0]}. ${fem ? "Elles" : "Ils"} sont ${np}.`, ru: `Это ${a[1]} и ${b[1]}. Они ${fem ? x.rfpl : x.rpl}.`, slots: [{ w: "sont", k: "verb" }, { w: np, k: "noun" }] }; } },
+    // урок 2: Je suis française, mais j'habite à Rome.
+    natlive: { verb: "habiter", make: () => { const p = pick(P4), g = p === "il" ? "m" : p === "elle" ? "f" : pick(["m", "f"]); return ["natlive", p, String(rnd(0, NAT.length - 1)), g, pick(C.places).name]; },
+      build: ([, p, ni, g, name]) => { const x = NAT[+ni], pl = PLACE[name], ve = VERB["être"], vh = VERB.habiter; if (!x || !pl || !ve || !vh || !["m", "f"].includes(g)) return null;
+        if ((p === "il" && g !== "m") || (p === "elle" && g !== "f") || (x.home || []).includes(name)) return null; const fh = formOf(vh, p), w = x[g], pr = PREP[pl.kind];
+        return { fr: `${cap(pf(p, formOf(ve, p)))} ${w}, mais ${pf(p, fh)} ${pr} ${name}.`, ru: `${RU_NOM[p]} ${g === "f" ? x.rf : x.rm}, но ${ruOf(vh, p)} ${pl.ruIn}.`,
+          slots: [{ w, k: "noun" }, { w: "mais", k: "w" }, { w: fh, k: "verb" }, { w: pr, k: "prep" }] }; } },
+    // урок 5: Il y a des fleurs dans le vase.
+    ilya: { verb: "avoir", make: () => ["ilya", ...lieuThing().slice(1)],
+      build: ([, sw, pi, ow, pls]) => { const sub = NOUN[sw], x = PREPS[+pi], o = NOUN[ow]; if (!sub || !x || !o || x.fr === "entre" || x.fr === "parmi") return null;
+        const pl = pls === "pl" && !sub.noPl, rw = ruWhere(x, o); if (!rw) return null; const a = pl ? "des" : indefOf(sub), w = pl ? sub.pl : sub.w, ch = chunkOf(x, o);
+        return { fr: `Il y a ${a} ${w} ${glue(ch, o.w)}.`, ru: `${cap(rw)} ${pl ? sub.rupl : sub.ru}.`, rw, where: glue(ch, o.w), slots: [{ w: a, k: "art" }, { w, k: "noun" }] }; } },
+    // ★ комбинации: две части из разных уроков — Elle est serveuse et elle travaille dans un café.
+    duo: { verb: "être", make: () => duoMake(5),
+      build: ([, L, p, g, A, a, B, b]) => {
+        if (!DUO_LVL[A] || !DUO_LVL[B] || A === B || DUO_LVL[A] > +L || DUO_LVL[B] > +L || !["m", "f"].includes(g) || !P4.includes(p)) return null;
+        if ((p === "il" && g !== "m") || (p === "elle" && g !== "f")) return null;
+        const c1 = duoClause(A, p, g, a), c2 = duoClause(B, p, g, b); if (!c1 || !c2) return null;
+        const but = A === "nat" && B === "live"; if (but && (c1.home || []).includes(b)) return null;
+        const join = (x, y) => `${cap(x)}${but ? ", mais" : " et"} ${y}.`;
+        const fr = join(c1.fr, c2.fr), alt = c1.alt || c2.alt ? [join(c1.alt || c1.fr, c2.alt || c2.fr)] : [];
+        const obl = A === "age" || A === "have", ru = `${cap(c1.ru)}${but ? ", но" : c2.tail && !obl ? " и" : ", и"} ${but || obl ? c2.ru : c2.tail || c2.ru}.`;
+        return { fr, alts: alt, ru, slots: [{ w: but ? "mais" : "et", k: "w" }, { w: c2.f, k: "verb" }] }; } }
   };
+  // ---- части для «комбинаций»: с какого урока доступны ----
+  const DUO_LVL = { nat: 2, live: 2, job: 3, work: 3, go: 3, age: 4, lang: 4, like: 4, have: 4 };
+  const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
+  const ruStrip = s => s.replace(/^(я|ты|он|она|мы|вы|они)\s/, "");
+  function duoClause(t, p, g, a) {
+    const V = inf => { const v = VERB[inf]; if (!v) return null; const f = formOf(v, p); return { f, ph: pf(p, f), ru: ruOf(v, p) }; };
+    if (t === "nat") { const x = NAT[+a], e = V("être"); if (!x || !e) return null; return { f: e.f, fr: `${e.ph} ${x[g]}`, ru: `${lc(RU_NOM[p])} ${g === "f" ? x.rf : x.rm}`, home: x.home }; }
+    if (t === "job") { const n0 = NOUN[a], e = V("être"); if (!n0 || !e) return null; const n = n0.g === g ? n0 : pairOf(n0) || n0; return { f: e.f, fr: `${e.ph} ${n.w}`, ru: `${lc(RU_NOM[p])} ${n.ru}` }; }
+    if (t === "live" || t === "go") { const pl = PLACE[a], v = V(t === "live" ? "habiter" : "aller"); if (!pl || !v) return null; const fr = `${v.ph} ${PREP[pl.kind]} ${a}`;
+      const ru = t === "live" ? `${v.ru} ${pl.ruIn}` : `${lc(RU_GO[p])} ${pl.ru}`; return { f: v.f, fr, ru, tail: ruStrip(ru) }; }
+    if (t === "work") { const n = NOUN[a], v = V("travailler"); if (!n || !n.rin || !v) return null; const ru = `${v.ru} ${n.rin}`; return { f: v.f, fr: `${v.ph} dans ${indefOf(n)} ${n.w}`, ru, tail: ruStrip(ru) }; }
+    if (t === "age") { const n = +a, v = V("avoir"); if (!v || !(n >= 2 && n <= NMAX)) return null; return { f: v.f, fr: `${v.ph} ${nword(n)} ans`, alt: `${v.ph} ${n} ans`, ru: `${lc(RU_DAT[p])} ${n} ${ruYears(n)}` }; }
+    if (t === "lang") { const x = NAT[+a], v = V("parler"); if (!x || x.noLang || !v) return null; const ru = `${v.ru} ${x.lang}`; return { f: v.f, fr: `${v.ph} ${x.m}`, ru, tail: ruStrip(ru) }; }
+    if (t === "like") { const n = NOUN[a], v = V("aimer"); if (!n || !n.racc || !v) return null; const ru = `${v.ru} ${n.racc}`; return { f: v.f, fr: `${v.ph} ${withDef(defOf(n), n.w)}`, ru, tail: ruStrip(ru) }; }
+    if (t === "have") { const n = NOUN[a], v = V("avoir"); if (!n || !v || n.w === "parent") return null; return { f: v.f, fr: `${v.ph} ${indefOf(n)} ${n.w}`, ru: `у ${RU_GEN[p]} есть ${n.ru}` }; }
+    return null;
+  }
+  function duoArg(t, L) {
+    if (t === "nat") return String(rnd(0, NAT.length - 1));
+    if (t === "live" || t === "go") return pick(C.places).name;
+    if (t === "job") return pick(profsM()).w;
+    if (t === "work") return pick(C.nouns.filter(n => n.rin)).w;
+    if (t === "age") return String(rnd(18, L >= 5 ? NMAX : Math.min(69, NMAX)));
+    if (t === "lang") return String(pick(LANG_I));
+    if (t === "like") return pick(LIKES());
+    return pick(C.nouns.filter(n => HAVE_TH.includes(n.theme) && n.w !== "parent" && !["mari", "femme"].includes(n.w))).w;
+  }
+  function duoMake(L) {
+    const types = Object.keys(DUO_LVL).filter(t => DUO_LVL[t] <= L); if (types.length < 2) return ["duo", String(L)];
+    const p = pick(["je", "je", "tu", "il", "elle"]), g = p === "il" ? "m" : p === "elle" ? "f" : pick(["m", "f"]);
+    const first = types.filter(t => ["nat", "job", "age"].includes(t)), A = pick(first.length ? first : types), B = pick(types.filter(t => t !== A && t !== "nat"));
+    return ["duo", String(L), p, g, A, duoArg(A, L), B, duoArg(B, L)];
+  }
   // ВОПРОСЫ И ОТВЕТЫ (анкета)
   const FIRST = [["Lucie", "Люси", "Люси"], ["Pierre", "Пьер", "Пьера"], ["Marie", "Мари", "Мари"], ["Paul", "Поль", "Поля"], ["Julie", "Жюли", "Жюли"], ["Thomas", "Тома", "Тома"]];
   const LAST = [["Martin", "Мартен"], ["Dubois", "Дюбуа"], ["Bernard", "Бернар"], ["Petit", "Пти"]];
@@ -1075,13 +1583,30 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
         return [`Où ${s.verb} ${low} ?`, `${s.subj} ${s.verb} où ?`]; },
       qru: ([, ...sp]) => { const s = TPL.lieu.build(["lieu", ...sp]); return s ? `Где ${s.sRu}?` : ""; },
       a: ([, ...sp]) => { const s = TPL.lieu.build(["lieu", ...sp]); return s ? [s.fr] : []; }, aru: ([, ...sp]) => { const s = TPL.lieu.build(["lieu", ...sp]); return s ? s.ru : ""; } },
-    langues: { hint: "языки", make: () => { const a = shuffle(NAT.map((_, i) => i)); return [VT(), String(a[0]), String(a[1])]; },
+    langues: { hint: "языки", make: () => { const a = shuffle(LANG_I); return [VT(), String(a[0]), String(a[1])]; },
       q: ([t]) => tv(t, ["Quelles langues parlez-vous ?"], ["Quelles langues parles-tu ?"]), qru: ([t]) => tv(t, "На каких языках вы говорите?", "На каких языках ты говоришь?"),
       a: ([, i, j]) => NAT[+i] && NAT[+j] ? [`Je parle ${NAT[+i].m} et ${NAT[+j].m}.`] : [], aru: ([, i, j]) => NAT[+i] && NAT[+j] ? `Я говорю ${NAT[+i].lang} и ${NAT[+j].lang}.` : "" },
     film: { hint: "любимый фильм", make: () => [VT(), String(rnd(0, FILMS.length - 1))],
       q: ([t]) => tv(t, ["Quel est votre film préféré ?", "Quel film préférez-vous ?"], ["Quel est ton film préféré ?", "Quel film préfères-tu ?"]),
       qru: ([t]) => tv(t, "Какой ваш любимый фильм?", "Какой твой любимый фильм?"),
       a: ([, i]) => FILMS[+i] ? [`Mon film préféré est ${FILMS[+i][0]}.`, `Je préfère ${FILMS[+i][0]}.`] : [], aru: ([, i]) => FILMS[+i] ? `Мой любимый фильм — «${FILMS[+i][1]}».` : "" },
+    appel: { hint: "как зовут", make: () => [VT(), String(rnd(0, FIRST.length - 1))],
+      q: ([t]) => tv(t, ["Comment vous vous appelez ?", "Quel est votre prénom ?"], ["Comment tu t'appelles ?", "Quel est ton prénom ?"]), qru: ([t]) => tv(t, "Как вас зовут?", "Как тебя зовут?"),
+      a: ([, i]) => { const x = FIRST[+i][0]; return [`Je m'appelle ${x}.`, `Je suis ${x}.`, `Mon prénom est ${x}.`]; }, aru: ([, i]) => `Меня зовут ${FIRST[+i][1]}.` },
+    natq: { hint: "национальность", make: () => [VT(), String(rnd(0, NAT.length - 1)), pick(["m", "f"])],
+      q: ([t, i, g]) => NAT[+i] ? tv(t, [`Vous êtes ${NAT[+i][g]} ?`], [`Tu es ${NAT[+i][g]} ?`]) : [], qru: ([t, i, g]) => { const x = NAT[+i], r = g === "f" ? x.rf : x.rm; return tv(t, `Вы ${r}?`, `Ты ${r}?`); },
+      a: ([, i, g]) => NAT[+i] ? [`Oui, je suis ${NAT[+i][g]}.`] : [], aru: ([, i, g]) => `Да, я ${g === "f" ? NAT[+i].rf : NAT[+i].rm}.` },
+    quiest: { hint: "кто это", noTv: true, make: () => ["vous", String(rnd(0, FIRST.length - 1))],
+      q: () => ["Qui est-ce ?"], qru: () => "Кто это?", a: ([, i]) => [`C'est ${FIRST[+i][0]}.`], aru: ([, i]) => `Это ${FIRST[+i][1]}.` },
+    metier: { hint: "профессия", make: () => [VT(), pick(profsM().filter(n => n.w !== "étudiant")).w, pick(["m", "f"])],
+      q: ([t, , g]) => { const s = g === "f" ? "étudiante" : "étudiant"; return tv(t, [`Vous êtes ${s} ?`], [`Tu es ${s} ?`]); },
+      qru: ([t, , g]) => { const s = g === "f" ? "студентка" : "студент"; return tv(t, `Вы ${s}?`, `Ты ${s}?`); },
+      a: ([, w, g]) => { const n0 = NOUN[w]; if (!n0) return []; const n = n0.g === g ? n0 : pairOf(n0) || n0; return [`Non, je suis ${n.w}.`]; },
+      aru: ([, w, g]) => { const n0 = NOUN[w]; if (!n0) return ""; const n = n0.g === g ? n0 : pairOf(n0) || n0; return `Нет, я ${n.ru}.`; } },
+    ilya: { hint: "что где", noTv: true, make: () => ["vous", ...lieuThing().slice(1)],
+      q: ([, ...sp]) => { const s = TPL.ilya.build(["ilya", ...sp]); return s ? [`Qu'est-ce qu'il y a ${s.where} ?`] : []; },
+      qru: ([, ...sp]) => { const s = TPL.ilya.build(["ilya", ...sp]); return s ? `Что ${s.rw}?` : ""; },
+      a: ([, ...sp]) => { const s = TPL.ilya.build(["ilya", ...sp]); return s ? [s.fr] : []; }, aru: ([, ...sp]) => { const s = TPL.ilya.build(["ilya", ...sp]); return s ? s.ru : ""; } },
     cava: { hint: "дела", make: () => [VT()],
       q: ([t]) => tv(t, ["Comment allez-vous ?", "Comment ça va ?", "Ça va ?"], ["Comment vas-tu ?", "Comment ça va ?", "Ça va ?"]), qru: ([t]) => tv(t, "Как у вас дела?", "Как у тебя дела?"),
       a: () => ["Je vais bien.", "Ça va bien.", "Ça va."], aru: () => "У меня всё хорошо." }
@@ -1562,7 +2087,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     const tp = twinSpec(parts), s = T.build(parts), t = T.build(tp);
     return s && t && t.fr !== s.fr ? { s, t, tp } : null;
   }
-  const GENDER_TPL = ["nation", "etre", "travail", "famjob", "famlive", "famwork", "famgo", "cest", "avoir", "poss", "ou", "de"];
+  const GENDER_TPL = ["nation", "natlive", "duo", "etre", "travail", "famjob", "famlive", "famwork", "famgo", "cest", "avoir", "poss", "ou", "de"];
   function phraseKeys(tpls, n = 40) {
     const out = [];
     for (let i = 0; i < n * 2 && out.length < n; i++) {
@@ -2130,8 +2655,9 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
       <div class="daily"><div class="ring"><svg viewBox="0 0 78 78"><circle cx="39" cy="39" r="34" fill="none" stroke="#f0e2cf" stroke-width="6"/>
         ${pc ? `<circle cx="39" cy="39" r="34" fill="none" stroke="#17171c" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(L * pc / 100).toFixed(1)} ${L.toFixed(1)}"/>` : ""}</svg><b>${pc}%</b></div>
         <div><h3>Цель дня: ${GOAL} ответов</h3><p>${n >= GOAL ? "Цель выполнена. Bravo !" : `Сегодня ${n}. Ещё ${GOAL - n} до цели.`}</p></div></div>
+      ${hwCards()}
       <button class="exam-card" id="exam">${art("var(--violet)", 123, 2, 400, 130)}<span class="in"><b>Контрольная</b><span>20 заданий · 5 частей · оценка из 20, как в учебнике</span>${S.exams && S.exams[0] ? `<span class="best">последняя: ${S.exams[0].note}/20</span>` : ""}</span></button>
-      <div class="row-h"><h2>Разделы</h2></div><div class="bento">`;
+      <div class="row-h"><h2>Тренажёр по темам</h2></div><div class="bento">`;
     const shape = ["tall", "", "", "", ""];
     SECTIONS.forEach((s, i) => {
       const m = mastery(s);
@@ -2142,6 +2668,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     h += `</div><button class="linkbtn" id="reset">Сбросить прогресс</button><p class="muted" style="text-align:center;font-size:12px;margin:0">Версия ${VERSION}</p>`;
     $app.innerHTML = h;
     $app.querySelectorAll("[data-sec]").forEach(b => b.onclick = () => section(b.dataset.sec));
+    $app.querySelectorAll("[data-hw]").forEach(b => b.onclick = () => lessonHub(+b.dataset.hw));
     $("#bigtest").onclick = runBigTest;
     $("#exam").onclick = openExam;
     $("#reset").onclick = confirmReset;
@@ -2310,6 +2837,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   }
 
   function next() {
+    stopMic();
     if (!R.queue.length) return finish();
     const { ex, retry } = R.queue[0];
     const ruQ = /[а-яё]/i.test(ex.prompt);
@@ -2327,7 +2855,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     h += `<div id="work"></div>`;
     if (ex.audio && !hasTTS) h += `<p class="muted">Этот браузер не умеет озвучивать текст.</p>`;
     $app.innerHTML = h;
-    $("#x").onclick = () => { if (hasTTS) speechSynthesis.cancel(); R.back(); };
+    $("#x").onclick = () => { if (hasTTS) speechSynthesis.cancel(); stopMic(); R.back(); };
     RENDER[ex.type](ex, $("#work"));
     if (R.exam) { const hb = $("#hint"); if (hb) hb.remove(); }
     if (ex.audio) setTimeout(() => speak(ex.audio), 250);
@@ -2381,13 +2909,16 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     const pct = R.total ? R.firstOk / R.total : 1;
     if (R.lesson) { const p = S.lessons[R.lesson.id]; S.lessons[R.lesson.id] = { best: Math.max(pct, p ? p.best : 0) }; }
     if (R.drill) S.best[R.drill] = Math.max(pct, S.best[R.drill] || 0);
+    if (R.hw) { const L = S.hw[R.hw.n] = S.hw[R.hw.n] || {}, p = L[R.hw.step]; L[R.hw.step] = { best: Math.max(pct, p ? p.best : 0), d: dayStr() }; }
     S.xp += 20; R.xp += 20; save();
     const s = R.sec || { a: "var(--ink)", b: "var(--lime)", seed: 5 };
     $app.innerHTML = `<div class="result" style="--a:${s.a}">${art(s.b, s.seed + 99, 1, 400, 240)}<div class="big"><b id="score">0%</b><span>с первой попытки</span></div></div>
       <h2 class="res-h fr">${pct === 1 ? "Parfait !" : pct >= 0.7 ? "Très bien !" : "Bien !"}</h2>
       <p class="res-p">+${R.xp} баллов${R.missed.size ? ` · ошибки (${R.missed.size}) попадут в повторение` : ""}</p>`;
-    showDock("", `<div class="two"><button class="btn ghost" id="bk">Назад</button><button class="btn" id="ag">Новый тест</button></div>`);
-    $("#bk").onclick = R.back; $("#ag").onclick = R.again;
+    const nx = R.hw && hwNext(R.hw.n);
+    if (R.hw) showDock("", `<div class="two"><button class="btn ghost" id="bk">${nx ? "Ещё раз" : "К уроку"}</button><button class="btn" id="ag">${nx ? `Дальше: ${esc(nx.ru)}` : "К уроку"}</button></div>`);
+    else showDock("", `<div class="two"><button class="btn ghost" id="bk">Назад</button><button class="btn" id="ag">Новый тест</button></div>`);
+    $("#bk").onclick = R.hw && nx ? R.again : R.back; $("#ag").onclick = R.hw ? (nx ? () => runHwStep(R.hw.n, nx.id) : R.back) : R.again;
     const target = Math.round(pct * 100), t0 = performance.now(), el = $("#score");
     const tick = now => { const k = Math.min(1, (now - t0) / 900); el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3))) + "%"; if (k < 1) requestAnimationFrame(tick); };
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) el.textContent = target + "%"; else requestAnimationFrame(tick);
@@ -2408,8 +2939,10 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
       let hinted = false;
       const F = ex.fields;
       w.innerHTML = (ex.chips ? `<div class="chipsline">${ex.chips.map(c => `<span class="w">${esc(c)}</span>`).join("")}</div>` : "") +
-        F.map((f, i) => `${f.label ? `<div class="flabel">${esc(f.label)}</div>` : ""}<input class="field wfield" id="wf${i}" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="${i < F.length - 1 ? "next" : "done"}" placeholder="По-французски">`).join("") +
+        F.map((f, i) => `${(f.before || []).map(bubble).join("")}${f.label ? `<div class="flabel">${esc(f.label)}</div>` : ""}<input class="field wfield" id="wf${i}" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="${i < F.length - 1 ? "next" : "done"}" placeholder="По-французски">`).join("") +
+        (ex.tail || []).map(bubble).join("") +
         `<div class="tools">${["é", "è", "ê", "à", "ç", "â", "ô", "œ", "'", "-", "?"].map(c => `<button data-c="${c}" type="button">${c}</button>`).join("")}<button class="hint" type="button" id="hint">Подсказка</button></div>`;
+      if (F[0].before && F[0].before.length) setTimeout(() => speak(F[0].before.map(b => b.fr).join(" ")), 300);
       const ins = [...w.querySelectorAll(".wfield")];
       let last = ins[0];
       const chk = checkDock(() => {
@@ -2546,6 +3079,112 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
       });
     },
 
+    // говорение: микрофон (распознавание fr-FR) или самопроверка
+    speak(ex, w) {
+      let tries = 0;
+      const selfMode = msg => {
+        w.innerHTML = `<div class="mic-wrap"><div class="mic still">${ICON.mic}</div><p class="muted">${esc(msg || "Скажи вслух, потом проверь себя.")}</p></div>`;
+        showDock("", `<button class="btn" id="chk">Показать ответ<span class="kbd">Enter</span></button>`);
+        $("#chk").onclick = () => {
+          enterLock = Date.now() + 300;
+          showDock("fb", `<div class="fb-h">Сверь со своим ответом</div><div class="fb-ans">${sayBtn(ex.say)}<div><div class="fr">${esc(ex.say)}</div>${ex.sayRu ? `<div class="ru">${esc(ex.sayRu)}</div>` : ""}</div></div>${ex.explain ? `<div class="fb-why">${ex.explain}</div>` : ""}
+            <div class="two"><button class="btn ghost" id="sbad">Была ошибка</button><button class="btn" id="sok">Сказала верно</button></div>`);
+          speak(ex.say);
+          $("#sok").onclick = () => { grade(true, null, null, false, true); next(); };
+          $("#sbad").onclick = () => { grade(false, null, null, false, true); next(); };
+        };
+      };
+      if (!SRC || srOff) return selfMode(SRC ? "Режим без микрофона — скажи вслух и проверь себя. Обнови страницу, чтобы вернуть микрофон." : "Этот браузер не распознаёт речь — скажи вслух и проверь себя.");
+      w.innerHTML = `<div class="mic-wrap"><button class="mic" id="mic" aria-label="Говорить">${ICON.mic}</button><p class="muted" id="micst">Нажми на микрофон и скажи по-французски</p><div id="heard"></div>
+        <button class="linkbtn" id="nomic" style="margin-top:0">Без микрофона — проверю себя сама</button></div>`;
+      const st = w.querySelector("#micst"), heard = w.querySelector("#heard"), mic = w.querySelector("#mic");
+      const dock = () => {
+        showDock("", tries ? `<div class="two"><button class="btn ghost" id="mine">Засчитать</button><button class="btn" id="chk">Показать ответ</button></div>` : `<button class="btn ghost" id="chk">Показать ответ</button>`);
+        $("#chk").onclick = () => grade(false, null, "Послушай образец и повтори вслух. Задание вернётся в конце.");
+        const m = $("#mine"); if (m) m.onclick = () => grade(true, null, "Засчитано по твоей оценке: распознавание иногда ошибается.");
+      };
+      dock();
+      w.querySelector("#nomic").onclick = () => { srOff = true; selfMode(); };
+      mic.onclick = () => {
+        if (curRec) return stopMic(true);
+        if (hasTTS) speechSynthesis.cancel();
+        mic.classList.add("on"); st.textContent = "Слушаю… говори"; heard.innerHTML = "";
+        listenFr(text => { heard.innerHTML = `<div class="diff"><div><span class="lbl2">Слышу:</span><span class="fr">${esc(text)}</span></div></div>`; },
+          alts => {
+            mic.classList.remove("on");
+            if (!alts) return;
+            if (!alts.length) { st.textContent = "Не расслышала — нажми и попробуй ещё раз"; return; }
+            tries++;
+            let best = { sc: -1 };
+            alts.forEach(h => ex.answers.forEach(t => { const sc = sayScore(h, t); if (sc > best.sc) best = { sc, h, t }; }));
+            const ok = best.sc >= sayNeed(best.t);
+            heard.innerHTML = `<div class="diff"><div><span class="lbl2">Услышала:</span><span class="fr">${diffMark(best.h, best.t, "bad-w")}</span></div>
+              <div class="muted">Совпало ${Math.round(best.sc * 100)}% слов</div></div>`;
+            if (ok) return grade(true, null, tries > 1 ? `Получилось с ${tries}-й попытки.` : null);
+            st.textContent = tries > 1 ? "Ещё раз? Выделенные слова звучат не так" : "Почти! Нажми и скажи ещё раз";
+            dock();
+          },
+          err => { mic.classList.remove("on"); srOff = true; selfMode(err); });
+      };
+    },
+
+    // мини-текст: план, своё сочинение, проверка с Claude или сравнение с образцом
+    compose(ex, w) {
+      const voice = ex.voice && SRC && !srOff;
+      w.innerHTML = `<div class="card plan"><div class="sublbl" style="margin-top:0">План</div><ol>${ex.plan.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>
+        <textarea class="field ctext" id="ctext" spellcheck="false" placeholder="${ex.voice ? "Нажми «Надиктовать» или пиши" : "Пиши по-французски"}"></textarea>
+        <div class="tools">${["é", "è", "ê", "à", "ç", "â", "ô", "'"].map(c => `<button data-c="${c}" type="button">${c}</button>`).join("")}${voice ? `<button class="hint" type="button" id="cmic">${ICON.mic}Надиктовать</button>` : ""}</div>
+        <div id="cres"></div>`;
+      const ta = w.querySelector("#ctext"), res = w.querySelector("#cres");
+      let sample = null, shown = false;
+      const modelCard = () => `<div class="card model"><h3>Образец</h3>${ex.model.map(m => exLine(m.fr, m.ru)).join("")}</div>`;
+      const showModel = () => { if (shown) return; shown = true; res.insertAdjacentHTML("beforeend", modelCard()); };
+      const doneDock = () => {
+        showDock("", `<div class="two"><button class="btn ghost" id="fix">Исправить</button><button class="btn" id="nx">Готово<span class="kbd">Enter</span></button></div>`);
+        $("#fix").onclick = () => { ta.disabled = false; ta.focus(); mainDock(); };
+        $("#nx").onclick = () => { grade(true, null, null, false, true); next(); };
+      };
+      const check = async () => {
+        const txt = ta.value.trim(); if (!txt) return;
+        ta.disabled = true;
+        if (!sample) {
+          showModel();
+          res.insertAdjacentHTML("beforeend", `<div class="card"><h3>Проверь себя</h3><ul class="tips"><li>Все пункты плана есть?</li><li>Род: il / elle, française, serveuse, ma / mon…</li><li>Артикли и предлоги: un / une, à / en / au</li><li>Окончания глаголов: je travaille, nous habitons…</li></ul></div>`);
+          return doneDock();
+        }
+        const out = document.createElement("div"); out.className = "msg ai"; out.textContent = "Читаю твой текст…"; res.prepend(out);
+        showDock("", `<button class="btn" disabled>Claude проверяет…</button>`);
+        try {
+          const { text } = await sample([{ role: "user", content: HW_RULES + `\n\n${ex.voice ? "Это расшифровка УСТНОЙ речи: распознавание не ставит знаки препинания и может путать мелочи — не придирайся к пунктуации, заглавным буквам и значкам над буквами.\n" : ""}` +
+            `Задание: ${ex.prompt}\nПлан: ${ex.plan.join("; ")}\nОбразец (для ориентира, её текст не обязан с ним совпадать): ${ex.model.map(m => m.fr).join(" ")}\n\nЕё текст: «${txt}»` }],
+            { cache: false, onText: ({ text }) => { out.innerHTML = fmt(text); } });
+          out.innerHTML = fmt(text);
+        } catch (e) {
+          out.innerHTML = `<span class="muted">${esc(e && e.code === "rate_limited" ? "Слишком много проверок подряд — попробуй чуть позже." : "Не получилось проверить. Сравни с образцом ниже.")}</span>`;
+        }
+        showModel(); doneDock();
+      };
+      const mainDock = () => {
+        showDock("", `<div class="two"><button class="btn ghost" id="mdl">Образец</button><button class="btn" id="chk" ${ta.value.trim() ? "" : "disabled"}>${sample ? "Проверить с Claude" : "Сравнить"}</button></div>`);
+        $("#mdl").onclick = showModel; $("#chk").onclick = check;
+      };
+      mainDock();
+      claudeSample().then(sm => { sample = sm; if (sm && !ta.disabled && $("#chk") && $("#mdl")) mainDock(); });
+      ta.oninput = () => { const c = $("#chk"); if (c && $("#mdl")) c.disabled = !ta.value.trim(); };
+      w.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
+        const p = ta.selectionStart ?? ta.value.length; ta.value = ta.value.slice(0, p) + b.dataset.c + ta.value.slice(ta.selectionEnd ?? p);
+        ta.focus(); ta.setSelectionRange(p + 1, p + 1); ta.oninput();
+      });
+      const cm = w.querySelector("#cmic");
+      if (cm) cm.onclick = () => {
+        if (curRec) return stopMic(true);
+        if (hasTTS) speechSynthesis.cancel();
+        const base = ta.value.trim(); cm.classList.add("on");
+        listenFr(t => { ta.value = (base ? base + " " : "") + t; }, alts => { cm.classList.remove("on"); if (alts && alts.length) { ta.value = (base ? base + " " : "") + alts[0]; ta.oninput(); } },
+          err => { cm.classList.remove("on"); cm.remove(); res.insertAdjacentHTML("afterbegin", `<p class="muted">${esc(err)} Пиши текстом.</p>`); }, true);
+      };
+    },
+
     open(ex, w) {
       w.innerHTML = `<textarea class="field" id="inp" placeholder="Твой ответ по-французски" spellcheck="false"></textarea><div id="refs"></div>`;
       const inp = w.querySelector("#inp");
@@ -2559,6 +3198,288 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
       };
     }
   };
+
+  // ================================================================
+  //  РЕЧЬ: распознавание (fr-FR) для заданий «Говорю»
+  // ================================================================
+  const SRC = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let srOff = false, curRec = null;
+  // soft — дослушать и отдать результат; иначе — оборвать без результата
+  function stopMic(soft) {
+    const r = curRec; if (!r) return; curRec = null;
+    if (soft) { try { r.stop(); } catch (e) {} setTimeout(() => r._hang && r._hang(), 2000); } else { r._dead = true; try { r.abort(); } catch (e) {} }
+  }
+  function listenFr(onInterim, onDone, onErr, long) {
+    stopMic();
+    let r; try { r = new SRC(); } catch (e) { return onErr("Распознавание речи недоступно."); }
+    r.lang = "fr-FR"; r.interimResults = true; r.maxAlternatives = 4; r.continuous = !!long;
+    let alts = null, failed = false;
+    r.onresult = e => {
+      const fin = [], interim = [];
+      for (let i = 0; i < e.results.length; i++) (e.results[i].isFinal ? fin : interim).push(e.results[i]);
+      if (fin.length) {
+        const head = fin.slice(0, -1).map(x => x[0].transcript).join(" "), last = fin[fin.length - 1];
+        alts = long ? [fin.map(x => x[0].transcript).join(" ").trim()] : [...last].map(a => (head + " " + a.transcript).trim());
+      }
+      if (!r._dead) onInterim(fin.concat(interim).map(x => x[0].transcript).join(" ").trim());
+    };
+    r.onerror = e => {
+      if (r._dead || e.error === "no-speech" || e.error === "aborted") return;
+      failed = true; if (curRec === r) curRec = null;
+      const msg = { "not-allowed": "Нет доступа к микрофону.", "service-not-allowed": "Распознавание речи на этой странице запрещено.", "audio-capture": "Микрофон не найден.",
+        network: "Распознаванию речи нужен интернет." }[e.error] || "Распознавание речи не сработало.";
+      onErr(msg + " Дальше — самопроверка.");
+    };
+    let ended = false;
+    // страховка: если распознавание зависло и не закончилось само — не держим «Слушаю…» вечно
+    r._hang = () => { if (ended || r._dead || failed) return; r._dead = true; if (curRec === r) curRec = null; try { r.abort(); } catch (e) {} onErr("Микрофон не ответил. Дальше — самопроверка."); };
+    const tm = setTimeout(() => { if (curRec === r) stopMic(true); }, long ? 120000 : 12000);
+    r.onend = () => { ended = true; clearTimeout(tm); if (curRec === r) curRec = null; if (r._dead || failed) return; onDone(alts ? alts.filter(Boolean) : []); };
+    try { r.start(); curRec = r; } catch (e) { clearTimeout(tm); onErr("Не получилось включить микрофон."); }
+  }
+  // сравнение по словам: числа → словами, без значков и знаков препинания
+  const sayWords = s => bare(String(s).replace(/\d+/g, d => +d >= 1 && +d <= NMAX ? " " + nword(+d) + " " : d)).replace(/['-]/g, " ").split(" ").filter(Boolean);
+  function sayScore(h, t) {
+    const hw = sayWords(h), tw = sayWords(t); if (!tw.length) return 0;
+    const bag = {}; hw.forEach(x => bag[x] = (bag[x] || 0) + 1);
+    let m = 0; tw.forEach(x => { if (bag[x]) { bag[x]--; m++; } });
+    return m / Math.max(tw.length, hw.length - 2);
+  }
+  const sayNeed = t => { const n = sayWords(t).length; return n <= 3 ? 1 : n <= 6 ? .8 : .75; };
+  const bubble = b => `<div class="bub">${sayBtn(b.fr)}<div>${b.who ? `<div class="who">${esc(b.who)}</div>` : ""}<div class="fr">${esc(b.fr)}</div>${b.ru ? `<div class="ru">${esc(b.ru)}</div>` : ""}</div></div>`;
+  let _sample;
+  const claudeSample = () => _sample || (_sample = (async () => { const rt = window.claude; return rt && rt.use ? await rt.use("sample").catch(() => null) : null; })());
+  const HW_RULES = "Ты — внимательный и добрый преподаватель французского. Ученица говорит по-русски, уровень A1. Пройдено 5 уроков: приветствия, être, s'appeler, национальности, habiter, à / en / au / aux, " +
+    "профессии, артикли, aller, как дела, avoir, числа до 79, притяжательные (mon / ma / mes), вопросы (quel, où, comment, qui), parler, préférer, aimer, предлоги места, il y a. Она сделала домашнее задание — мини-текст.\n" +
+    "Ответь по-русски, коротко, обычным текстом без заголовков и таблиц (можно выделять **жирным**):\n" +
+    "1) Ошибки — каждая с новой строки в виде «было → стало — почему» (род, артикль, спряжение, предлог, порядок слов, орфография). Не придумывай ошибок; если её вариант тоже правильный — не исправляй.\n" +
+    "2) Если какого-то пункта плана нет — назови его.\n" +
+    "3) «Исправленный текст:» — её текст целиком с исправлениями. Сохрани её мысли и простые слова, ничего не усложняй.\n" +
+    "4) Одна короткая фраза о том, что получилось хорошо.";
+
+  // ================================================================
+  //  ДОМАШКА ПО УРОКАМ: 7 шагов после каждого урока
+  // ================================================================
+  const HWL = C.homework || [];
+  const HWN = Object.fromEntries(HWL.map(l => [l.n, l]));
+  const HW_COL = { 1: ["var(--lime)", "var(--violet)", 13], 2: ["var(--sky)", "var(--pink)", 29], 3: ["var(--coral)", "var(--yellow)", 47], 4: ["var(--violet)", "var(--lime)", 61], 5: ["var(--mint)", "var(--coral)", 79] };
+  const hwSec = n => { const c = HW_COL[n] || [["var(--peach)", "var(--sky)", "var(--yellow)"][n % 3], "var(--violet)", 5 + n * 7]; return { a: c[0], b: c[1], seed: c[2] }; };
+  const HWSTEPS = [
+    { id: "listen", fr: "Écoute", ru: "Слушаю", d: "Фразы и диалоги урока на слух", icon: "ear" },
+    { id: "words", fr: "Mots", ru: "Слова урока", d: "Перевод туда и обратно, пары, на слух, правописание", icon: "cards" },
+    { id: "gram", fr: "Grammaire", ru: "Грамматика урока", d: "Формы и правила урока + повтор прошлого урока", icon: "puzzle" },
+    { id: "combo", fr: "Combinaisons", ru: "Новые комбинации", d: "Этот урок + всё, что было раньше, в новых фразах", icon: "mix" },
+    { id: "speak", fr: "Parler", ru: "Говорю", d: "Повтори, скажи, ответь и расскажи вслух", icon: "mic" },
+    { id: "write", fr: "Écrire", ru: "Пишу", d: "Диктант, перевод и мини-текст по плану", icon: "pen" },
+    { id: "dialog", fr: "Dialogue", ru: "Диалог по ролям", d: "Твои реплики в диалогах урока — и роль собеседника", icon: "chat" }
+  ];
+  const HWS = Object.fromEntries(HWSTEPS.map(s => [s.id, s]));
+  const hwRec = n => S.hw[n] || {};
+  const hwDone = n => HWSTEPS.filter(s => hwRec(n)[s.id]).length;
+  const hwNext = n => HWSTEPS.find(s => !hwRec(n)[s.id]) || null;
+  const hwLast = n => Object.values(hwRec(n)).map(r => r.d).sort().pop() || null;
+  const daysSince = d => d ? Math.round((new Date(dayStr()) - new Date(d)) / 864e5) : 0;
+  const hwReview = n => hwDone(n) === HWSTEPS.length && daysSince(hwLast(n)) >= 3;
+
+  // источники заданий: ключи генераторов (KS) или готовая функция (MK)
+  const KS = (keys, modes) => ({ keys: typeof keys === "function" ? keys : () => keys, modes });
+  const MK = make => ({ make });
+  function fromSources(srcs, n, kindPre) {
+    const list = shuffle(srcs.filter(Boolean)), out = [], seen = new Set();
+    for (let i = 0, tries = 0; out.length < n && tries < n * 15 && list.length; i++, tries++) {
+      const src = list[i % list.length];
+      let ex = null;
+      if (src.make) ex = src.make();
+      else { const k = src._k || (src._k = src.keys()); if (k.length) ex = exFor(pick(k), src.modes); }
+      if (!ex) continue;
+      const sig = JSON.stringify([ex.type, ex.prompt, ex.audio, ex.answer, ex.fields && ex.fields.map(f => f.answers[0]), ex.pairs && ex.pairs.map(p => p[0]).sort()]);
+      if (seen.has(sig)) continue;
+      seen.add(sig);
+      if (kindPre) ex.kind = kindPre + ex.kind;
+      out.push(ex);
+    }
+    return out;
+  }
+  const vfK = infs => infs.filter(i => VERB[i]).flatMap(i => prons(VERB[i]).map(p => `vf|${i}|${p}`));
+  const vsK = inf => VERB[inf] ? VERB[inf].examples.map((_, i) => `vs|${inf}|${i}`) : [];
+  const numK = (a, b) => { const k = []; for (let n = a; n <= Math.min(b, NMAX); n++) k.push("n|" + n); return k; };
+  const qK = (topics, n = 20) => uniq(Array.from({ length: n }, () => { const k = pick(topics); return QA[k] ? "q|" + [k, ...QA[k].make()].join("~") : null; }).filter(Boolean));
+  const tK = (tpls, n = 30) => phraseKeys(tpls.filter(t => TPL[t]), n);
+  const duoK = (L, n = 30) => uniq(Array.from({ length: n * 2 }, () => duoMake(L)).filter(sp => TPL.duo.build(sp)).map(sp => "t|" + sp.join("~"))).slice(0, n);
+  const asX = keys => keys.map(k => "x|" + k.slice(2));
+  const placeK = () => C.places.map(p => "p|" + p.name);
+  const wordsOfL = L => (L.words || []).filter(w => WORD[w]);
+
+  // --- задания, придуманные под конкретные уроки ---
+  const SIT = [["Утро. Ты заходишь в магазин.", "Bonjour !", ["Coucou !", "Adieu !"], "Здравствуйте!"], ["Вечер. Ты заходишь в ресторан.", "Bonsoir !", ["Coucou !", "À bientôt !"], "Добрый вечер!"],
+    ["Встречаешь подругу на улице.", "Salut !", ["Au revoir !", "Adieu !"], "Привет!"], ["Пишешь сообщение маме.", "Coucou !", ["Adieu !", "Au revoir !"], "Приветик!"],
+    ["Уходишь из магазина.", "Au revoir !", ["Bonjour !", "Coucou !"], "До свидания!"], ["Прощаешься с подругой — увидитесь на днях.", "À bientôt !", ["Bonjour !", "Adieu !"], "До скорого!"],
+    ["Прощаешься навсегда, как в кино.", "Adieu !", ["Coucou !", "Bonsoir !"], "Прощай!"]];
+  const makeSit = () => { const [q, a, wr, ru] = pick(SIT); return { type: "choice", kind: "Что сказать?", prompt: q, options: [a, ...wr], answer: a, say: a, sayRu: ru, explain: "" }; };
+  const REG = [["подругу", "tu"], ["младшего брата", "tu"], ["ребёнка в парке", "tu"], ["нового директора", "vous"], ["незнакомую женщину в кафе", "vous"], ["двух новых соседей", "vous"], ["преподавателя", "vous"], ["друга подруги на вечеринке", "tu"]];
+  const makeReg = () => { const [who, t] = pick(REG), qT = "Comment tu t'appelles ?", qV = "Comment vous vous appelez ?", a = t === "tu" ? qT : qV;
+    return { type: "choice", kind: "Tu или vous?", prompt: `Ты спрашиваешь имя: ${who}`, options: [qT, qV], answer: a, say: a, sayRu: t === "tu" ? "Как тебя зовут?" : "Как вас зовут?",
+      explain: t === "tu" ? "<b>tu</b> — другу, ребёнку, близким." : "<b>vous</b> — незнакомому, старшему, начальнику или сразу нескольким людям." }; };
+  const makeEnch = () => { const f = Math.random() < .5, nm = f ? pick(["Alice", "Lucie", "Marie"]) : pick(["Alex", "Paul", "Pierre"]), a = f ? "Enchantée !" : "Enchanté !";
+    return { type: "choice", kind: "Enchanté или enchantée?", prompt: `${nm} (${f ? "она" : "он"}) говорит «очень приятно». Как это пишется?`, options: ["Enchanté !", "Enchantée !"], answer: a, say: a, sayRu: "Очень приятно!",
+      explain: "Женщина пишет <b>enchantée</b> (+e), мужчина — <b>enchanté</b>. Звучат одинаково." }; };
+  const natWhy = x => x.m.endsWith("ien") ? "-ien → <b>-ienne</b> (n удваивается)." : x.m === x.f ? "Уже на -e — не меняется." : "Ж.р. = м.р. + <b>e</b>; последняя согласная начинает звучать.";
+  const makeNatFem = () => {
+    const x = pick(NAT.filter(n => n.m !== n.f));
+    if (Math.random() < .5) return { type: "input", kind: "Он → она", prompt: `Il est ${x.m}. → Elle est ___.`, ru: `Он ${x.rm}. → Она ${x.rf}.`, answers: [x.f], say: `Elle est ${x.f}.`, sayRu: `Она ${x.rf}.`, explain: natWhy(x) };
+    const f = Math.random() < .5, nm = f ? pick(["Marie", "Lucie", "Julie"]) : pick(["Paul", "Pierre", "Thomas"]), a = f ? x.f : x.m;
+    return { type: "choice", kind: "Какая форма?", prompt: `${nm} est ___.`, ru: `${nm} — ${f ? x.rf : x.rm}.`, options: [x.m, x.f], answer: a, say: `${nm} est ${a}.`, sayRu: `${f ? x.rf : x.rm}`, explain: `${nm} — ${f ? "она → ж.р." : "он → м.р."} ` + natWhy(x) };
+  };
+  const makeCestCe = () => { const pl = Math.random() < .5, ids = shuffle(FIRST.map((_, i) => i)), a = FIRST[ids[0]], b = FIRST[ids[1]], ans = pl ? "Ce sont" : "C'est", tail = pl ? `${a[0]} et ${b[0]}` : a[0];
+    return { type: "choice", kind: "C'est или ce sont?", prompt: `___ ${tail}.`, ru: `Это ${pl ? `${a[1]} и ${b[1]}` : a[1]}.`, options: ["C'est", "Ce sont"], answer: ans, say: `${ans} ${tail}.`, sayRu: `Это ${pl ? `${a[1]} и ${b[1]}` : a[1]}.`,
+      explain: "Один человек → <b>C'est</b>, несколько → <b>Ce sont</b>." }; };
+  function makeMatchL(L) {
+    const pairs = [], ru = new Set();
+    for (const w of shuffle(wordsOfL(L))) { if (pairs.length >= 5) break; const x = WORD[w]; if (!ru.has(x.ru)) { ru.add(x.ru); pairs.push([x.fr, x.ru]); } }
+    return pairs.length >= 3 ? { type: "match", kind: "Соедини пары", prompt: "Слова урока", pairs, explain: "" } : null;
+  }
+  function makeHearPhrase(L) { const ph = shuffle(L.phrases).slice(0, 3); if (ph.length < 3) return null; const a = ph[0];
+    return { type: "choice", kind: "Что ты услышала?", audio: a.fr, prompt: "", options: ph.map(x => x.fr), answer: a.fr, say: a.fr, sayRu: a.ru, explain: "" }; }
+  function makeHearTr(L) { const ph = shuffle(L.phrases).slice(0, 3); if (ph.length < 3) return null; const a = ph[0];
+    return { type: "choice", kind: "Послушай и выбери перевод", audio: a.fr, prompt: "", options: ph.map(x => x.ru), answer: a.ru, say: a.fr, sayRu: a.ru, explain: "" }; }
+  const dlgText = d => d.lines.map(l => l.fr).join(" ");
+  const dlgScript = d => d.lines.map(l => `<b>${esc((d.roles || {})[l.s] || l.s)}:</b> ${esc(l.fr)}`).join("<br>");
+  const quizEx = d => (d.quiz || []).map(q => ({ type: "choice", kind: d.mono ? "Текст на слух" : "Диалог на слух", ask: `«${d.title}» — послушай и ответь`, audio: dlgText(d),
+    prompt: q.q, options: q.o, answer: q.a, say: q.a, explain: dlgScript(d) }));
+  function roleEx(d, me) {
+    const RL = d.roles || {}, fields = [], mine = d.lines.filter(l => l.s === me); let buf = [];
+    d.lines.forEach(l => { if (l.s === me) { fields.push({ label: "Ты: " + l.ru, answers: [l.fr, ...(l.alt || [])], before: buf }); buf = []; } else buf.push({ fr: l.fr, ru: l.ru, who: RL[l.s] || "" }); });
+    if (!fields.length) return null;
+    const role = RL[me] && RL[me] !== "ты" ? `Ты — ${RL[me]}. ` : "";
+    return { type: "write", kind: me === d.me ? "Диалог по ролям" : "Диалог · другая роль", ask: `${role}Напиши свои реплики по-французски`, prompt: d.title, fields, tail: buf,
+      say: mine.map(l => l.fr).join(" "), sayRu: mine.map(l => l.ru).join(" "), explain: "" };
+  }
+  const spk = o => ({ type: "speak", say: o.answers[0], sayRu: o.sayRu || "", explain: "", ...o });
+  const shadowEx = p => spk({ kind: "Повтори за диктором", ask: "Послушай и повтори вслух", audio: p.fr, prompt: p.fr, ru: p.ru, answers: [p.fr], sayRu: p.ru });
+  function sayEx(key) { if (!key) return null; const parts = key.slice(2).split("~"), T = TPL[parts[0]], s = T && T.build(parts); if (!s) return null;
+    return spk({ kind: "Скажи по-французски", ask: "Скажи вслух", prompt: s.ru, answers: [s.fr, ...(s.alts || [])], sayRu: s.ru }); }
+  function answerEx(topic) { const Q = QA[topic]; if (!Q) return null; const a = Q.make(), qs = Q.q(a), as = Q.a(a); if (!qs.length || !as.length) return null;
+    return spk({ kind: "Ответь вслух", ask: "Послушай вопрос и ответь", audio: qs[0], prompt: qs[0], ru: `Ответь: ${Q.aru(a)}`, answers: as, sayRu: Q.aru(a) }); }
+  function dlgLineEx(L) {
+    const pairs = [];
+    L.dialogs.filter(d => !d.mono && d.me).forEach(d => d.lines.forEach((l, i) => { const pv = d.lines[i - 1]; if (l.s === d.me && pv && pv.s !== d.me) pairs.push([pv, l, d]); }));
+    if (!pairs.length) return null; const [a, b, d] = pick(pairs);
+    return spk({ kind: "Диалог вслух", ask: `«${d.title}» — ответь собеседнику`, audio: a.fr, prompt: a.fr, ru: `Ты: ${b.ru}`, answers: [b.fr, ...(b.alt || [])], sayRu: b.ru });
+  }
+  const composeEx = (L, voice) => L.compose && { type: "compose", voice, kind: voice ? "Расскажи вслух" : "Мини-текст",
+    ask: voice ? (SRC ? "Расскажи по плану: нажми «Надиктовать» и говори" : "Скажи по плану вслух, потом запиши, что сказала") : "Напиши по плану 4–6 предложений",
+    prompt: L.compose.task, plan: L.compose.plan, model: L.compose.model, say: "", explain: "" };
+
+  // что тренируем в каждом уроке
+  const HWG = {
+    1: { tpl: ["greet", "appel", "meet"], qa: ["appel"],
+      gram: () => [KS(vfK(["être", "s'appeler"]), ["conjc", "pron", "end"]), KS(vfK(["être", "s'appeler"]), ["conj"]), KS(vsK("s'appeler"), ["fill"]),
+        MK(makeReg), MK(makeEnch), MK(makeSit), KS(() => tK(["appel"]), ["ru2fr1"])] },
+    2: { tpl: ["nation", "habiter", "cestqui", "natlive"], qa: ["ville", "pays", "natq", "quiest"], nums: [1, 10],
+      gram: () => [KS(vfK(["habiter"]), ["conjc", "end", "conj"]), MK(makeNatFem), MK(makeNatFem), KS(() => tK(["nation"]), ["gch"]), KS(placeK, ["prep"]),
+        MK(makeCestCe), KS(() => tK(["cestqui"]), ["ru2fr1"]), KS(numK(1, 10), ["hearc", "w2d", "d2w"])] },
+    3: { tpl: ["etre", "travail", "travdans", "aller", "cest", "cesont"], qa: ["travail", "aller", "cava", "metier"],
+      gram: () => [KS(vfK(["travailler", "aller"]), ["conjc", "pron", "end"]), KS(vfK(["travailler", "aller"]), ["conj"]), KS(() => tK(["etre", "travail"]), ["gch", "ru2fr1"]),
+        KS(() => C.nouns.filter(x => (x.theme === "Профессии" || x.theme === "Город") && !x.both).map(x => "a|" + x.w), ["indef", "def", "gender"]), KS(() => tK(["cest", "cesont"]), ["art1"]),
+        KS(placeK, ["prep"]), KS(() => ((C.lessons.vocab || [])[0] || { exercises: [] }).exercises.map(e => "L|" + e.id))] },
+    4: { tpl: ["avoir", "age", "beaucoup", "poss", "famjob", "famlive", "famwork", "fav", "langues", "aime", "prefere"], qa: ["age", "prenom", "nom", "adresse", "cp", "tel", "langues", "film"], nums: [11, 69],
+      gram: () => [KS(vfK(["avoir"]), ["conjc", "pron", "conj"]), KS(vfK(["parler", "préférer", "aimer"]), ["conjc", "end", "conj"]), KS(() => oKeys(), ["oc", "oin"]), KS(() => kKeys(), ["kc"]),
+        KS(() => qK(["age", "prenom", "adresse", "tel", "langues", "film"]), ["qalt"]), KS(numK(11, 69), ["hearc", "w2d", "d2w", "age"]), KS(() => tK(["beaucoup", "avoir"]), ["ru2fr1", "art1"])] },
+    5: { tpl: ["cest", "cesont", "lieu", "ilya"], qa: ["quoi", "estce", "ouest", "ilya"], nums: [70, 79],
+      gram: () => [KS(numK(70, 79), ["hearc", "w2d", "d2w", "calc"]), KS(ppKeys, ["pic", "pick", "pru"]), KS(() => lKeys(30), ["lc"]), KS(() => lKeys(30, true), ["lde"]),
+        KS(() => qK(["quoi", "estce"]), ["qalt"]), KS(() => tK(["ilya", "cesont", "cest"]), ["art1"]), KS(() => tK(["ilya"]), ["fr2ru"])] }
+  };
+
+  function hwBuild(n, step) {
+    const L = HWN[n], G = HWG[n] || { tpl: [], qa: [], gram: () => [] }; if (!L) return [];
+    const own = G.tpl.filter(t => TPL[t]), prevT = uniq(HWL.filter(x => x.n < n).flatMap(x => (HWG[x.n] || { tpl: [] }).tpl)).filter(t => TPL[t]);
+    const duo = n >= 2;
+    if (step === "listen") {
+      const a = fromSources([MK(() => makeHearPhrase(L)), MK(() => makeHearTr(L)), MK(() => makeHearPhrase(L))].concat(G.nums ? [KS(numK(...G.nums), ["hearc", "hear"])] : []), G.nums ? 5 : 4);
+      return a.concat(L.dialogs.flatMap(quizEx));
+    }
+    if (step === "words") { const wk = wordsOfL(L).map(w => "w|" + w);
+      return fromSources([KS(wk, ["fr2ru", "ru2fr"]), KS(wk, ["fr2ru", "ru2fr"]), KS(wk, ["hear"]), KS(wk, ["write"]), MK(() => makeMatchL(L))], 10); }
+    if (step === "gram") { const pv = HWG[n - 1]; return fromSources(G.gram(), 10).concat(pv ? fromSources(pv.gram(), 2, "↺ ") : []); }
+    if (step === "combo") {
+      const srcs = [KS(() => asX(tK(own)), ["x1", "x2"]), KS(() => tK(own), ["fr2ru", "gch"]), KS(() => asX(tK(own)), ["gsw"]), G.qa.length ? KS(() => qK(G.qa), ["qd"]) : null];
+      if (duo) srcs.push(KS(() => asX(duoK(n)), ["x1", "x2"]), KS(() => asX(duoK(n)), ["x2"]), KS(() => duoK(n), ["fr2ru", "gch"]), KS(() => asX(duoK(n)), ["gsw"]));
+      if (prevT.length) srcs.push(KS(() => asX(tK(prevT)), ["x2"]));
+      return fromSources(srcs, 10);
+    }
+    if (step === "speak") {
+      const ownK = tK(own, 20), duoKs = duo ? duoK(n, 20) : [];
+      return [...shuffle(L.phrases).slice(0, 3).map(shadowEx),
+        ...fromSources([MK(() => sayEx(pick(ownK))), duo ? MK(() => sayEx(pick(duoKs))) : MK(() => sayEx(pick(ownK)))], 2),
+        ...(G.qa.length ? fromSources([MK(() => answerEx(pick(G.qa)))], 2) : []),
+        dlgLineEx(L), composeEx(L, true)].filter(Boolean);
+    }
+    if (step === "write") {
+      return [...shuffle(L.phrases).slice(0, 2).map(p => ({ type: "input", kind: "Диктант", ask: "Послушай и запиши", audio: p.fr, prompt: "", answers: [p.fr], say: p.fr, sayRu: p.ru, explain: "" })),
+        ...fromSources([KS(() => asX(tK(own)), ["x2"]), duo ? KS(() => asX(duoK(n)), ["x2"]) : KS(() => asX(tK(own)), ["x2"])], 2),
+        ...(G.qa.length ? fromSources([KS(() => qK(G.qa), ["qq", "qt"])], 1) : []),
+        composeEx(L, false)].filter(Boolean);
+    }
+    if (step === "dialog") {
+      const ds = L.dialogs.filter(d => !d.mono && d.me), r = pick(ds);
+      return ds.map(d => roleEx(d, d.me)).concat(r ? [roleEx(r, r.me === "A" ? "B" : "A")] : []).filter(Boolean);
+    }
+    return [];
+  }
+  function runHwStep(n, step) {
+    const set = hwBuild(n, step); if (!set.length) return;
+    startSession(set, { title: HWS[step].ru, sec: hwSec(n), hw: { n, step }, back: () => lessonHub(n), again: () => runHwStep(n, step) });
+  }
+  function runHwMix(n) {
+    const set = shuffle(["listen", "words", "gram", "combo", "speak", "write"].flatMap(st => shuffle(hwBuild(n, st).filter(e => e.type !== "compose")).slice(0, 2))).slice(0, 12);
+    startSession(set, { title: "Повтор урока", sec: hwSec(n), hw: { n, step: "mix" }, back: () => lessonHub(n), again: () => runHwMix(n) });
+  }
+
+  function konspekt(L) {
+    return (L.konspekt || []).map(b => {
+      if (b.t === "h") return `<div class="rule-h k-h"><span class="badge">${esc(b.ru)}</span></div>`;
+      if (b.t === "text") return `<div class="note">${b.ru}</div>`;
+      if (b.t === "ex") return exLine(b.fr, b.ru);
+      if (b.t === "verb") return VERB[b.inf] ? verbDrop(VERB[b.inf]) : "";
+      if (b.t === "chips") return `<div class="scheme">${b.items.map(x => `<button class="w kchip" data-say="${esc(x.replace(/^\d+\s/, "").replace(/\s*→\s*/g, ", "))}">${esc(x)}</button>`).join("")}</div>`;
+      return "";
+    }).join("");
+  }
+  function hwRow(s, i, r, isNext, sc) {
+    const cl = [sc.a, sc.b, "var(--pink)", "var(--yellow)", "var(--mint)", "var(--sky)", "var(--coral)", "var(--peach)"];
+    return `<button class="item" data-step="${s.id}"><span class="thumb" style="--a:${cl[i % 8]}">${art(cl[(i + 3) % 8], sc.seed + i * 5, i % 3, 80, 80)}<span class="ic">${r ? ICON.check : ICON[s.icon]}</span></span>
+      <span><span class="tt">${s.id === "mix" ? "" : `${i + 1}. `}${esc(s.ru)}<span class="fr st-fr">${esc(s.fr)}</span></span><div class="dd">${esc(s.d)}</div>
+      ${r ? `<span class="lvl l1">${s.id === "mix" ? "Повторено" : "Сделано"}<span class="best">${s.id === "mix" ? r.d.split("-").reverse().slice(0, 2).join(".") + " · " : ""}лучший результат ${Math.round(r.best * 100)}%</span></span>` : isNext ? `<span class="lvl l2">Следующий шаг</span>` : ""}</span></button>`;
+  }
+  function lessonHub(n) {
+    const L = HWN[n]; if (!L) return home();
+    const sc = hwSec(n), rec = hwRec(n), done = hwDone(n), nx = hwNext(n), all = done === HWSTEPS.length;
+    let h = `<div class="hero" style="--a:${sc.a}">${art(sc.b, sc.seed + 7, 2, 400, 170)}
+        <div class="bar-top"><button class="round" id="bk" aria-label="Назад">${ICON.back}</button><h1 class="fr">Leçon ${n}</h1></div></div>
+      <div class="sheet"><h2 class="fr">${esc(L.fr)}</h2><div class="sub">${esc(L.ru)} · ${esc(L.topics)}</div>
+      <div class="steps-bar">${HWSTEPS.map(s => `<i class="${rec[s.id] ? "on" : ""}"></i>`).join("")}</div>
+      <div class="sub" style="margin-top:6px">${all ? (hwReview(n) ? "Домашка сдана · пора повторить урок" : "Домашка сдана ✓") : `Домашка: ${done} из ${HWSTEPS.length} шагов`}</div>
+      <details class="verb konsp"${done ? "" : " open"}><summary><span class="fr">Конспект урока</span><span class="ru">правила и фразы со звуком</span>${ICON.chev}</summary><div class="body">${konspekt(L)}</div></details>
+      <h3 class="h-sm">Домашка</h3><p class="muted hw-how">От «понимаю» к «говорю сама»: шаги по порядку, можно по одному в день. Ошибки уходят в «Повторение» на главной. Через 3 дня после сдачи — повтори урок миксом.</p><div class="list">`;
+    HWSTEPS.forEach((s, i) => { h += hwRow(s, i, rec[s.id], nx && nx.id === s.id, sc); });
+    h += hwRow({ id: "mix", fr: "Révision", ru: "Повтор урока", d: "12 заданий из всех шагов — закрепить через пару дней", icon: "star" }, 7, rec.mix, false, sc);
+    h += `</div></div>`;
+    $app.innerHTML = h;
+    $("#bk").onclick = home;
+    $app.querySelectorAll("[data-step]").forEach(b => b.onclick = () => b.dataset.step === "mix" ? runHwMix(n) : runHwStep(n, b.dataset.step));
+    showDock("", nx ? `<button class="btn" id="go">${done ? "Продолжить" : "Начать"}: ${esc(nx.ru)}</button>` : `<button class="btn" id="go">Повторить урок · 12 заданий</button>`);
+    $("#go").onclick = () => nx ? runHwStep(n, nx.id) : runHwMix(n);
+    window.scrollTo(0, 0);
+  }
+  function hwCards() {
+    if (!HWL.length) return "";
+    const cur = HWL.find(l => hwDone(l.n) > 0 && hwDone(l.n) < HWSTEPS.length) || HWL.find(l => !hwDone(l.n));
+    return `<div class="row-h"><h2>Мои уроки</h2><span class="muted row-note">домашка после урока</span></div><div class="lcar">` +
+      HWL.map(l => { const sc = hwSec(l.n), all = hwDone(l.n) === HWSTEPS.length;
+        const badge = hwReview(l.n) ? `<span class="lb rv">повтори</span>` : all ? `<span class="lb ok">сдано ✓</span>` : cur && cur.n === l.n ? `<span class="lb">сейчас</span>` : "";
+        return `<button class="lcard" data-hw="${l.n}" style="--a:${sc.a}">${art(sc.b, sc.seed, l.n % 3, 160, 186)}<span class="ln fr">Leçon ${l.n}</span>${badge}
+          <span class="lt"><b>${esc(l.ru)}</b><span class="fr">${esc(l.fr)}</span><span class="dots">${HWSTEPS.map(s => `<i class="${hwRec(l.n)[s.id] ? "on" : ""}"></i>`).join("")}</span></span></button>`; }).join("") + `</div>`;
+  }
 
   home();
 })();
