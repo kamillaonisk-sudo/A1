@@ -1,4 +1,6 @@
+<!DOCTYPE html>
 <title>Cahier A1</title>
+<meta name="claude:search" content="Тренажёр французского языка уровня A1 по тетради с уроками: домашка после каждого урока — аудирование, слова, грамматика, новые комбинации, говорение с распознаванием речи, письмо и диалоги по ролям. Яркие карточки уроков, разделы по темам и контрольная. Похоже на Duolingo-тренажёр для своих уроков.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3202,8 +3204,24 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   // ================================================================
   //  РЕЧЬ: распознавание (fr-FR) для заданий «Говорю»
   // ================================================================
-  const SRC = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let SRC = window.SpeechRecognition || window.webkitSpeechRecognition;
   let srOff = false, curRec = null;
+  // На странице-артефакте микрофон браузера закрыт — там слушает диктовка платформы (claude.use("dictation")).
+  // Обёртка повторяет интерфейс SpeechRecognition, чтобы listenFr работал одинаково.
+  let DICT = null, dAct = null;
+  const dRes = (t, fin) => Object.assign([{ transcript: t }], { isFinal: fin });
+  function DictRec() { this.fin = []; this.part = ""; this.continuous = false; }
+  DictRec.prototype.emit = function () { const rs = this.fin.map(t => dRes(t, true)); if (this.part) rs.push(dRes(this.part, false)); this.onresult && this.onresult({ results: rs }); };
+  DictRec.prototype.start = function () { dAct = this; DICT.start({ language: "fr" }).catch(e => { if (dAct !== this) return; dAct = null; this.fail((e && e.code) || "upstream_error"); }); };
+  DictRec.prototype.fail = function (code) { if (this.done) return; this.done = true; if (code !== "stopped") this.onerror && this.onerror({ error: code }); this.onend && this.onend(); };
+  DictRec.prototype.stop = function () { DICT.stop().catch(() => {}); };
+  DictRec.prototype.abort = function () { if (dAct === this) dAct = null; this.done = true; DICT.stop().catch(() => {}); };
+  try { const rt = window.claude; if (rt && rt.use) rt.use("dictation").then(d => { if (!d) return; DICT = d; SRC = DictRec; srOff = false;
+    d.onPartial(({ text }) => { if (dAct) { dAct.part = text || ""; dAct.emit(); } });
+    d.onFinal(({ text }) => { const r = dAct; if (!r || !text || !text.trim()) return; r.fin.push(text.trim()); r.part = ""; r.emit(); if (!r.continuous) r.stop(); });
+    d.onState(({ state, reason }) => { const r = dAct; if (!r || state !== "idle") return; dAct = null;
+      if (["not_granted", "unavailable", "rate_limited", "upstream_error", "dismissed"].includes(reason)) r.fail(reason); else { r.done = true; r.onend && r.onend(); } });
+  }).catch(() => {}); } catch (e) {}
   // soft — дослушать и отдать результат; иначе — оборвать без результата
   function stopMic(soft) {
     const r = curRec; if (!r) return; curRec = null;
@@ -3227,7 +3245,8 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
       if (r._dead || e.error === "no-speech" || e.error === "aborted") return;
       failed = true; if (curRec === r) curRec = null;
       const msg = { "not-allowed": "Нет доступа к микрофону.", "service-not-allowed": "Распознавание речи на этой странице запрещено.", "audio-capture": "Микрофон не найден.",
-        network: "Распознаванию речи нужен интернет." }[e.error] || "Распознавание речи не сработало.";
+        network: "Распознаванию речи нужен интернет.", not_granted: "Нет доступа к диктовке.", unavailable: "Диктовка по-французски здесь недоступна.",
+        rate_limited: "Диктовка занята, попробуй чуть позже.", dismissed: "Диктовка не включена." }[e.error] || "Распознавание речи не сработало.";
       onErr(msg + " Дальше — самопроверка.");
     };
     let ended = false;
