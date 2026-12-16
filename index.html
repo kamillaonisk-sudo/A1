@@ -4312,7 +4312,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     $app.querySelectorAll("[data-sec]").forEach(b => b.onclick = () => section(b.dataset.sec));
     $app.querySelectorAll("[data-hw]").forEach(b => b.onclick = () => +b.dataset.hw > unl() ? askUnlock(+b.dataset.hw) : lessonHub(+b.dataset.hw));
     const eb = $("#errb"), et = $("#errt"); if (eb) eb.onclick = () => errIntro(false); if (et) et.onclick = () => errIntro(true);
-    const cc = $app.querySelector(".lcard.cur"); if (cc) cc.parentNode.scrollLeft = Math.max(0, cc.offsetLeft - 24);
+    const cc = $app.querySelector(".lcard.cur"); if (cc) { const pr = cc.parentNode; pr.scrollLeft += cc.getBoundingClientRect().left - pr.getBoundingClientRect().left - 16; }
     $("#bigtest").onclick = runBigTest;
     $("#exam").onclick = openExam;
     $("#reset").onclick = confirmReset;
