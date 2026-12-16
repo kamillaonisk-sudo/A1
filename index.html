@@ -1076,6 +1076,38 @@ textarea.field { min-height: 110px; resize: vertical; }
 .lp-bar i.prt::after { content: ""; position: absolute; left: 0; bottom: 0; right: 0; height: var(--p); background: #8fd6a9; }
 .lp-bar i.cur { outline: 2px solid var(--ink); outline-offset: 1px; }
 .lp-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 11.5px; color: var(--muted); font-weight: 700; }
+.dplayer { margin: 0 0 18px; }
+.dp-row { display: flex; gap: 8px; align-items: center; }
+.dp-row .play { flex: 1; justify-content: center; }
+.dp-b { width: 52px; height: 58px; flex: none; border-radius: 18px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); display: grid; place-items: center; }
+.dp-pos { margin: 8px 2px 0; font-size: 13px; font-weight: 800; color: var(--muted); }
+.dp-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+.dp-sp { display: inline-flex; border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; }
+.dp-sp button { border: 0; background: var(--card); padding: 7px 11px; font-weight: 800; font-size: 13px; color: var(--muted); }
+.dp-sp button.on { background: var(--ink); color: #fff; }
+.dp-one { display: inline-flex; align-items: center; gap: 6px; }
+.dp-tx { margin-top: 10px; background: none; border: 0; padding: 4px 2px; font-weight: 800; color: var(--violet); text-decoration: underline; font-size: 14px; }
+.dp-script { margin-top: 8px; background: var(--card); border-radius: 16px; padding: 10px 12px; box-shadow: 0 1px 0 var(--line); }
+.dp-hint { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.dl { display: flex; gap: 10px; align-items: flex-start; padding: 7px 4px; border-radius: 12px; }
+.dl.cur { background: #f3efff; }
+.dl-p { width: 30px; height: 30px; flex: none; border-radius: 50%; border: 0; background: var(--lime); display: grid; place-items: center; }
+.dl-p svg { width: 16px; height: 16px; }
+.dl .who { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: var(--violet); }
+.dl .fr { font-size: 16px; line-height: 1.45; }
+.dl .ru { font-size: 13px; color: var(--muted); }
+.tw { border-radius: 5px; cursor: pointer; padding: 0 1px; }
+.tw.sel { background: var(--yellow); }
+.dp-save { margin-top: 10px; }
+.ws-r { display: flex; gap: 8px; margin-bottom: 8px; }
+.ws-r .field { flex: 1; min-width: 0; }
+.ws-note { font-size: 12px; min-height: 16px; margin: 2px 0 8px; }
+.ws-ok { font-weight: 800; color: var(--green); padding: 6px 2px; }
+.my-card b { color: var(--ink); }
+.mw { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.mw-t { flex: 1; }
+.mw-c { font-size: 12px; margin-top: 2px; }
+.mw-x { border: 0; background: none; font-size: 22px; color: var(--muted); padding: 0 6px; }
 .lp-leg span { display: inline-flex; align-items: center; white-space: nowrap; } .lp-leg span i { flex: none; margin: 0 4px 0 0; }
 .lp-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; background: #f0ebe4; }
 .lp-leg i.done { background: var(--green); } .lp-leg i.prt { background: #8fd6a9; } .lp-leg i.lock { background: repeating-linear-gradient(135deg, #f3efe9 0 3px, #e4ddd3 3px 5px); }
@@ -2752,7 +2784,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
 <script>
 (() => {
   const C = window.COURSE;
-  const VERSION = "17 · 15.12";
+  const VERSION = "18 · 16.12";
   const $app = document.getElementById("app");
   const $dock = document.getElementById("dock");
   const $dockIn = document.getElementById("dockIn");
@@ -2816,10 +2848,53 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
 
   // ---------- storage ----------
   const KEY = "cahierA1.v1";
-  const blank = () => ({ xp: 0, streak: 0, lastDay: null, lessons: {}, srs: {}, items: {}, prefs: {}, best: {}, hw: {}, err: [], today: { d: null, n: 0 } });
+  const blank = () => ({ my: [], xp: 0, streak: 0, lastDay: null, lessons: {}, srs: {}, items: {}, prefs: {}, best: {}, hw: {}, err: [], today: { d: null, n: 0 } });
   let S = blank();
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  // Прогресс хранится в аккаунте (db): не теряется при обновлении приложения и виден на всех устройствах.
+  // localStorage — быстрая копия на этом устройстве.
+  let cloudRef = null, cloudBusy = false, cloudDirty = false, cloudTimer = null;
+  const packS = () => { let j = JSON.stringify(S); if (j.length > 240000) { const c = JSON.parse(j); while (c.err && c.err.length && JSON.stringify(c).length > 240000) c.err.shift(); j = JSON.stringify(c); } return j; };
+  async function cloudPush() {
+    if (!cloudRef || cloudBusy || !cloudDirty) return;
+    cloudBusy = true; cloudDirty = false;
+    try { await cloudRef.set({ t: S.t || Date.now(), json: packS() }); }
+    catch (e) { const c = e && e.code; if (c === "unavailable" || c === "resource_exhausted") cloudDirty = true; else if (c !== "quota_exceeded") cloudRef = null; }
+    cloudBusy = false;
+    if (cloudDirty && cloudRef) cloudTimer = setTimeout(cloudPush, 4000);
+  }
+  const save = () => {
+    S.t = Date.now();
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    if (cloudRef) { cloudDirty = true; clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudPush, 1500); }
+  };
+  document.addEventListener("visibilitychange", () => { if (document.hidden && cloudDirty) { clearTimeout(cloudTimer); cloudPush(); } });
+  async function cloudInit() {
+    const rt = window.claude; if (!rt || !rt.use) return;
+    let db = null, user = null;
+    try { [db, user] = await Promise.all([rt.use("db").catch(() => null), rt.use("user").catch(() => null)]); } catch (e) { return; }
+    if (!db || !user) return;
+    let id = null; try { id = await user.id(); } catch (e) {}
+    if (!id) return;
+    let ref; try { ref = db.doc("data/users/" + id + "/state"); } catch (e) { return; }
+    for (let k = 0; k < 5; k++) {
+      let snap;
+      try { snap = await ref.get(); } catch (e) { if (e && e.code === "unavailable") { await new Promise(r => setTimeout(r, 2500)); continue; } return; }
+      const d = snap.exists ? snap.data() : null;
+      if (d && d.json && (d.t || 0) > (S.t || 0)) {
+        let got; try { got = JSON.parse(d.json); } catch (e) { return; }
+        S = Object.assign(blank(), got);
+        try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+        cloudRef = ref; myReg();
+        if ($app.querySelector(".lprog")) home();
+        return;
+      }
+      if (snap.metadata && snap.metadata.fromCache) { await new Promise(r => setTimeout(r, 2500)); continue; }
+      cloudRef = ref;
+      if (!d || (S.t || 0) > (d.t || 0)) { cloudDirty = true; cloudPush(); }
+      return;
+    }
+  }
   const GOAL = 20;
 
   const dayStr = (d = new Date()) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -2867,6 +2942,161 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   }
   const sayBtn = t => `<button class="say" data-say="${esc(t)}" aria-label="Послушать">${ICON.speak}</button>`;
   document.addEventListener("click", e => { const b = e.target.closest("[data-say]"); if (b) { e.stopPropagation(); e.preventDefault(); speak(b.dataset.say, b.dataset.slow === "1"); } }, true);
+
+  // ---------- плеер диалогов: по репликам, пауза, скорость, текст ----------
+  let DP = null;
+  function dpStop() { if (DP) { DP.playing = false; clearTimeout(DP.tm); DP = null; if (hasTTS) speechSynthesis.cancel(); } }
+  const DPI = {
+    play: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 5v14l12-7z" fill="currentColor"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>',
+    prev: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 5h2v14H6zM20 5v14L9 12z" fill="currentColor"/></svg>',
+    next: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M16 5h2v14h-2zM4 5v14l11-7z" fill="currentColor"/></svg>',
+    again: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z" fill="currentColor"/></svg>'
+  };
+  const dpWords = fr => fr.split(/(\s+)/).map(t => { if (/^\s+$/.test(t)) return t; const w = t.replace(/^[«"(¿¡]+|[».,!?;:)"…]+$/g, ""); return w && /[a-zà-ÿœ]/i.test(w) ? t.replace(w, `<span class="tw" data-w="${esc(w)}">${esc(w)}</span>`) : esc(t); }).join("");
+  function dlgPlayerHTML(d) {
+    const rate = S.prefs.dRate || 0.8, one = !!S.prefs.dOne;
+    return `<div class="dplayer" id="dp">
+      <div class="dp-row"><button class="play" id="dpPlay">${DPI.play}<span>Слушать</span></button>
+        <button class="dp-b" id="dpPrev" aria-label="Предыдущая реплика">${DPI.prev}</button><button class="dp-b" id="dpRep" aria-label="Повторить реплику">${DPI.again}</button><button class="dp-b" id="dpNext" aria-label="Следующая реплика">${DPI.next}</button></div>
+      <div class="dp-pos" id="dpPos">${d.mono ? "Предложение" : "Реплика"} 1 из ${d.lines.length}</div>
+      <div class="dp-opts"><span class="dp-sp">${[0.6, 0.8, 1].map(r => `<button data-rate="${r}" class="${r === rate ? "on" : ""}">${r === 1 ? "1×" : String(r).replace(".", ",") + "×"}</button>`).join("")}</span>
+        <label class="dp-one"><input type="checkbox" id="dpOne"${one ? " checked" : ""}> пауза после каждой</label></div>
+      <button class="dp-tx" id="dpTx">Показать текст</button>
+      <div class="dp-script" id="dpScript" hidden>
+        <div class="dp-hint">Нажми на незнакомое слово — сохраню его в твой словарь.</div>
+        ${d.lines.map((l, i) => `<div class="dl" data-i="${i}"><button class="dl-p" data-li="${i}" aria-label="Послушать">${ICON.speak}</button><div>${l.who ? `<div class="who">${esc(l.who)}</div>` : ""}<div class="fr">${dpWords(l.fr)}</div>${l.ru ? `<div class="ru">${esc(l.ru)}</div>` : ""}</div></div>`).join("")}
+        <div class="dp-save" id="dpSave" hidden></div>
+      </div></div>`;
+  }
+  function dlgPlayerInit(d, autoplay) {
+    dpStop();
+    const st = DP = { i: 0, playing: false, tm: null, d };
+    const voices = hasTTS ? speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang)) : [];
+    const roles = uniq(d.lines.map(l => l.s));
+    const pb = $("#dpPlay"), pos = $("#dpPos");
+    const ui = () => {
+      if (DP !== st) return;
+      pb.innerHTML = (st.playing ? DPI.pause + "<span>Пауза</span>" : DPI.play + `<span>${st.i > 0 && st.i < d.lines.length ? "Дальше" : "Слушать"}</span>`);
+      const k = Math.max(0, Math.min(st.playing ? st.i : st.i - 1, d.lines.length - 1)), l = d.lines[k];
+      pos.textContent = `${d.mono ? "Предложение" : "Реплика"} ${k + 1} из ${d.lines.length}${l.who ? " · " + l.who : ""}`;
+      const c = st.playing ? st.i : st.i - 1;
+      $app.querySelectorAll(".dl").forEach(x => x.classList.toggle("cur", +x.dataset.i === c));
+    };
+    const sayLine = (k, then) => {
+      if (!hasTTS) { then && then(); return; }
+      speechSynthesis.cancel();
+      const l = d.lines[k], u = new SpeechSynthesisUtterance(l.fr);
+      u.lang = "fr-FR"; const vi = roles.indexOf(l.s);
+      u.voice = voices.length > 1 ? voices[vi % voices.length] : frVoice || null;
+      if (voices.length < 2 && vi % 2 === 1) u.pitch = 1.25;
+      u.rate = S.prefs.dRate || 0.8;
+      let done = false; const fin = () => { if (done) return; done = true; then && then(); };
+      u.onend = fin; u.onerror = fin;
+      speechSynthesis.speak(u);
+    };
+    const step = () => {
+      if (DP !== st || !st.playing) return;
+      if (st.i >= d.lines.length) { st.playing = false; st.i = 0; ui(); return; }
+      ui();
+      sayLine(st.i, () => { if (DP !== st || !st.playing) return; st.i++;
+        if (S.prefs.dOne && st.i < d.lines.length) { st.playing = false; ui(); return; }
+        st.tm = setTimeout(step, 900); });
+    };
+    const play = () => { st.playing = true; if (st.i >= d.lines.length) st.i = 0; step(); };
+    const pause = () => { st.playing = false; clearTimeout(st.tm); if (hasTTS) speechSynthesis.cancel(); ui(); };
+    pb.onclick = () => st.playing ? pause() : play();
+    const cur = () => st.playing ? st.i : Math.max(0, st.i - 1);
+    const jump = k => { k = Math.max(0, Math.min(d.lines.length - 1, k)); const was = st.playing; pause(); st.i = k; ui();
+      if (was) play(); else sayLine(k, () => { if (DP === st && !st.playing) { st.i = k + 1; ui(); } }); };
+    $("#dpPrev").onclick = () => jump(cur() - 1);
+    $("#dpNext").onclick = () => jump(st.playing ? st.i + 1 : st.i);
+    $("#dpRep").onclick = () => jump(cur());
+    $app.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { S.prefs.dRate = +b.dataset.rate; save(); $app.querySelectorAll("[data-rate]").forEach(x => x.classList.toggle("on", x === b)); });
+    $("#dpOne").onchange = e => { S.prefs.dOne = e.target.checked; save(); };
+    const tx = $("#dpTx"), sc = $("#dpScript");
+    tx.onclick = () => { sc.hidden = !sc.hidden; tx.textContent = sc.hidden ? "Показать текст" : "Скрыть текст"; };
+    $app.querySelectorAll(".dl-p").forEach(b => b.onclick = e => { e.stopPropagation(); st.playing = false; jump(+b.dataset.li); });
+    // слова → в словарь
+    const picked = new Map();
+    $app.querySelectorAll(".tw").forEach(w => w.onclick = () => {
+      const key = w.dataset.w.toLowerCase(), line = d.lines[+w.closest(".dl").dataset.i];
+      if (picked.has(key)) { picked.delete(key); } else picked.set(key, { w: w.dataset.w, ctx: line.fr, ctxRu: line.ru });
+      $app.querySelectorAll(".tw").forEach(x => x.classList.toggle("sel", picked.has(x.dataset.w.toLowerCase())));
+      saveBox();
+    });
+    const box = $("#dpSave");
+    function saveBox() {
+      if (!picked.size) { box.hidden = true; box.innerHTML = ""; return; }
+      box.hidden = false;
+      box.innerHTML = `<button class="btn" id="dpAdd">В мой словарь: ${picked.size} ${plural(picked.size, "слово", "слова", "слов")}</button>`;
+      $("#dpAdd").onclick = () => wordSheet([...picked.values()], box, () => { picked.clear(); $app.querySelectorAll(".tw").forEach(x => x.classList.remove("sel")); });
+    }
+    ui();
+    if (autoplay && hasTTS) setTimeout(() => { if (DP === st) play(); }, 350);
+  }
+
+  // ---------- мой словарь ----------
+  const myList = () => S.my || (S.my = []);
+  function myReg() { myList().forEach(w => { if (!WORD[w.fr] || WORD[w.fr].my) WORD[w.fr] = { fr: w.fr, ru: w.ru, theme: "Мои слова", my: true }; }); }
+  function myAdd(fr, ru, ctx) {
+    fr = fr.trim(); ru = ru.trim(); if (!fr || !ru) return false;
+    const L = myList(), old = L.find(w => w.fr.toLowerCase() === fr.toLowerCase());
+    if (old) { old.ru = ru; if (ctx) old.ctx = ctx; } else L.unshift({ fr, ru, ctx: ctx || "", d: dayStr() });
+    WORD[fr] = { fr, ru, theme: "Мои слова", my: true };
+    return true;
+  }
+  const lookupRu = w => { const k = w.toLowerCase(); const hit = Object.values(WORD).find(x => x.fr.toLowerCase() === k || x.fr.toLowerCase().replace(/^(un|une|le|la|les|l')\s*/, "") === k); return hit ? { fr: hit.fr, ru: hit.ru } : null; };
+  // список выбранных слов: словарная форма + перевод (подставляю из уроков или спрашиваю Claude), можно поправить
+  function wordSheet(items, box, onDone) {
+    const rows = items.map(it => ({ ...it, ...(lookupRu(it.w) || { fr: it.w, ru: "" }) }));
+    box.innerHTML = `<div class="ws">${rows.map((r, i) => `<div class="ws-r"><input class="field ws-fr" data-i="${i}" value="${esc(r.fr)}" aria-label="Слово"><input class="field ws-ru" data-i="${i}" value="${esc(r.ru)}" placeholder="перевод…" aria-label="Перевод"></div>`).join("")}
+      <div class="ws-note muted" id="wsNote"></div><div class="two"><button class="btn ghost" id="wsNo">Отмена</button><button class="btn" id="wsOk">Сохранить</button></div></div>`;
+    const note = $("#wsNote");
+    $("#wsNo").onclick = () => { onDone(); box.hidden = true; box.innerHTML = ""; };
+    $("#wsOk").onclick = () => {
+      let n = 0; box.querySelectorAll(".ws-r").forEach((r, i) => { if (myAdd(r.querySelector(".ws-fr").value, r.querySelector(".ws-ru").value, rows[i].ctx)) n++; });
+      if (!n) { note.textContent = "Впиши перевод хотя бы для одного слова."; return; }
+      save(); onDone(); box.innerHTML = `<div class="ws-ok">Сохранено в «Мой словарь»: ${n} ${plural(n, "слово", "слова", "слов")} ✓</div>`;
+    };
+    const need = rows.filter(r => !r.ru);
+    if (!need.length) return;
+    note.textContent = "Спрашиваю перевод у Claude…";
+    claudeSample().then(async sample => {
+      if (!sample) { note.textContent = "Впиши перевод сама — тут автоперевод недоступен."; return; }
+      try {
+        const { text } = await sample([{ role: "user", content: "Ученица учит французский (A1), говорит по-русски. Для каждого слова дай словарную форму (существительное — с артиклем un/une, глагол — инфинитив, прилагательное — мужской род) и короткий перевод на русский в том значении, что во фразе. Ответь ТОЛЬКО JSON-массивом вида [{\"w\":\"слово как в тексте\",\"fr\":\"словарная форма\",\"ru\":\"перевод\"}].\n\n" +
+          need.map(r => `Слово: ${r.w}\nФраза: ${r.ctx}`).join("\n\n") }], { cache: false });
+        const arr = JSON.parse((text.match(/\[[\s\S]*\]/) || ["[]"])[0]);
+        need.forEach(r => { const a = arr.find(x => x && String(x.w).toLowerCase() === r.w.toLowerCase()) || arr[need.indexOf(r)]; if (!a) return; const i = rows.indexOf(r);
+          const fi = box.querySelector(`.ws-fr[data-i="${i}"]`), ri = box.querySelector(`.ws-ru[data-i="${i}"]`);
+          if (fi && a.fr && fi.value === r.w) fi.value = String(a.fr); if (ri && a.ru && !ri.value) ri.value = String(a.ru); });
+        note.textContent = "Проверь и поправь, если нужно.";
+      } catch (e) { note.textContent = "Не получилось перевести — впиши перевод сама."; }
+    });
+  }
+  function myDict() {
+    const L = myList();
+    let h = `<div class="hero" style="--a:var(--mint)">${art("var(--pink)", 333, 0, 400, 170)}
+        <div class="bar-top"><button class="round" id="bk" aria-label="Назад">${ICON.back}</button><h1 class="fr">Mes mots</h1></div></div>
+      <div class="sheet"><h2>Мой словарь</h2><div class="sub">${L.length ? `${L.length} ${plural(L.length, "слово", "слова", "слов")}` : "Пока пусто"} · слова, которые ты сохранила из диалогов и текстов</div>
+      <p class="muted hw-how">В диалогах на слух нажми «Показать текст» и тапни на незнакомое слово. Или добавь слово сама:</p>
+      <div class="ws-r"><input class="field" id="mfr" placeholder="слово (fr)"><input class="field" id="mru" placeholder="перевод"></div><button class="btn ghost" id="madd" style="margin:8px 0 14px">Добавить</button><div class="list">`;
+    L.forEach((w, i) => { h += `<div class="mw">${sayBtn(w.fr)}<div class="mw-t"><b class="fr">${esc(w.fr)}</b> — ${esc(w.ru)}${w.ctx ? `<div class="muted mw-c">${esc(w.ctx)}</div>` : ""}</div><button class="mw-x" data-del="${i}" aria-label="Удалить">×</button></div>`; });
+    h += `</div></div>`;
+    $app.innerHTML = h;
+    $("#bk").onclick = home;
+    $("#madd").onclick = () => { if (myAdd($("#mfr").value, $("#mru").value, "")) { save(); myDict(); } };
+    $app.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { const w = L.splice(+b.dataset.del, 1)[0]; if (w && WORD[w.fr] && WORD[w.fr].my) delete WORD[w.fr]; save(); myDict(); });
+    showDock("", L.length ? `<button class="btn" id="go">Тренировать слова · ${Math.min(SIZE, Math.max(L.length * 2, 6))}</button>` : `<button class="btn ghost" id="go">На главную</button>`);
+    $("#go").onclick = () => L.length ? runMy() : home();
+    window.scrollTo(0, 0);
+  }
+  function runMy() {
+    const keys = myList().map(w => "w|" + w.fr);
+    const set = buildSet(keys, ["fr2ru", "ru2fr", "hear", "write"], Math.min(SIZE, Math.max(keys.length * 2, 6)));
+    startSession(set, { title: "Мой словарь", sec: { a: "var(--mint)", b: "var(--pink)", seed: 333 }, back: myDict, again: runMy });
+  }
 
   // ---------- клавиатура ----------
   // Enter — проверить, ещё Enter — дальше; стрелки и 1–4 — выбрать вариант
@@ -3931,7 +4161,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
       const m = pickMode(["fr2ru", "ru2fr", "write", "hear", "dict"], modes); if (!m) return null;
       const n = w.noun;
       const base = { say: w.fr, sayRu: w.ru, explain: n ? `${G_RU[n.g]}.` + pairNote(n) : "" };
-      const pool = w.lw ? lwPool(w.lw).filter(x => x !== w) : VOCAB.filter(x => x !== w && x.theme === w.theme).concat(VOCAB.filter(x => x !== w && x.theme !== w.theme));
+      const pool = w.my ? shuffle(myList().map(x => WORD[x.fr]).filter(x => x && x !== w)).concat(shuffle(Object.values(WORD).filter(x => x.lw || x.theme)).slice(0, 40)) : w.lw ? lwPool(w.lw).filter(x => x !== w) : VOCAB.filter(x => x !== w && x.theme === w.theme).concat(VOCAB.filter(x => x !== w && x.theme !== w.theme));
       const others = k => { const o = []; for (const x of shuffle(pool.slice(0, 12)).concat(pool)) { if (o.length >= 2) break; if (x[k] !== w[k] && !o.includes(x[k])) o.push(x[k]); } return o; };
       const answers = n ? [w.fr, n.w] : [w.fr];
       if (m === "fr2ru") return { ...base, type: "choice", kind: "Переведи", prompt: w.fr, options: [w.ru, ...others("ru")], answer: w.ru };
@@ -4298,6 +4528,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
         <div><h3>Цель дня: ${GOAL} ответов</h3><p>${n >= GOAL ? "Цель выполнена. Bravo !" : `Сегодня ${n}. Ещё ${GOAL - n} до цели.`}</p></div></div>
       ${errBanner()}
       ${hwCards()}
+      <button class="err-soon my-card" id="mydict"><b>Мой словарь</b> · ${myList().length ? `${myList().length} ${plural(myList().length, "слово", "слова", "слов")} — посмотреть и потренировать` : "сохраняй незнакомые слова из диалогов"}</button>
       <button class="exam-card" id="exam">${art("var(--violet)", 123, 2, 400, 130)}<span class="in"><b>Контрольная</b><span>20 заданий · 5 частей · оценка из 20, как в учебнике</span>${S.exams && S.exams[0] ? `<span class="best">последняя: ${S.exams[0].note}/20</span>` : ""}</span></button>
       <div class="row-h"><h2>Тренажёр по темам</h2></div><div class="bento">`;
     const shape = ["tall", "", "", "", ""];
@@ -4314,6 +4545,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     const eb = $("#errb"), et = $("#errt"); if (eb) eb.onclick = () => errIntro(false); if (et) et.onclick = () => errIntro(true);
     const cc = $app.querySelector(".lcard.cur"); if (cc) { const pr = cc.parentNode; pr.scrollLeft += cc.getBoundingClientRect().left - pr.getBoundingClientRect().left - 16; }
     $("#bigtest").onclick = runBigTest;
+    $("#mydict").onclick = myDict;
     $("#exam").onclick = openExam;
     $("#reset").onclick = confirmReset;
     showDock("", `<div class="two"><button class="btn ghost" id="rev">${due ? `Повторение · ${due}` : "Повторение"}</button>
@@ -4482,7 +4714,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   }
 
   function next() {
-    stopMic();
+    stopMic(); dpStop();
     if (!R.queue.length) return finish();
     const { ex, retry } = R.queue[0];
     const ruQ = /[а-яё]/i.test(ex.prompt);
@@ -4492,7 +4724,8 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
       ${R.exam && ex.part ? `<div class="part"><b>${ex.part}</b>${PARTS[ex.part]}</div>` : ""}
       <span class="kind" style="--a:${acc}">${esc(ex.kind)}${retry ? " · ещё раз" : ""}</span>`;
     if (ex.ask) h += `<div class="ask">${esc(ex.ask)}</div>`;
-    if (ex.audio) h += `<div class="listen"><button class="play" data-say="${esc(ex.audio)}">${ICON.speak}Слушать</button>
+    if (ex.dlg) h += dlgPlayerHTML(ex.dlg);
+    else if (ex.audio) h += `<div class="listen"><button class="play" data-say="${esc(ex.audio)}">${ICON.speak}Слушать</button>
       <button class="play slow" data-say="${esc(ex.audio)}" data-slow="1" aria-label="Медленно">0.6×</button></div>`;
     if (ex.pic) h += `<div class="pic">${ex.pic}</div>`;
     if (ex.reading) h += `<div class="reading">${sayBtn(ex.reading)}${esc(ex.reading)}</div>`;
@@ -4500,10 +4733,11 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     h += `<div id="work"></div>`;
     if (ex.audio && !hasTTS) h += `<p class="muted">Этот браузер не умеет озвучивать текст.</p>`;
     $app.innerHTML = h;
-    $("#x").onclick = () => { if (hasTTS) speechSynthesis.cancel(); stopMic(); R.back(); };
+    $("#x").onclick = () => { if (hasTTS) speechSynthesis.cancel(); dpStop(); stopMic(); R.back(); };
     RENDER[ex.type](ex, $("#work"));
     if (R.exam) { const hb = $("#hint"); if (hb) hb.remove(); }
-    if (ex.audio) setTimeout(() => speak(ex.audio), 250);
+    if (ex.dlg) { R.heard = R.heard || new Set(); const first = !R.heard.has(ex.dlg.title); R.heard.add(ex.dlg.title); dlgPlayerInit(ex.dlg, first); }
+    else if (ex.audio) setTimeout(() => speak(ex.audio), 250);
     window.scrollTo(0, 0);
   }
 
@@ -4556,7 +4790,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     const pct = R.total ? R.firstOk / R.total : 1;
     if (R.lesson) { const p = S.lessons[R.lesson.id]; S.lessons[R.lesson.id] = { best: Math.max(pct, p ? p.best : 0) }; }
     if (R.drill) S.best[R.drill] = Math.max(pct, S.best[R.drill] || 0);
-    if (R.hw) { const L = S.hw[R.hw.n] = S.hw[R.hw.n] || {}, p = L[R.hw.step]; L[R.hw.step] = { best: Math.max(pct, p ? p.best : 0), d: dayStr() }; }
+    if (R.hw) { const L = S.hw[R.hw.n] = S.hw[R.hw.n] || {}, p = L[R.hw.step]; L[R.hw.step] = { best: Math.max(pct, p ? p.best || 0 : 0), d: dayStr() }; }
     S.xp += 20; R.xp += 20; save();
     const s = R.sec || { a: "var(--ink)", b: "var(--lime)", seed: 5 };
     $app.innerHTML = `<div class="result" style="--a:${s.a}">${art(s.b, s.seed + 99, 1, 400, 240)}<div class="big"><b id="score">0%</b><span>с первой попытки</span></div></div>
@@ -5062,8 +5296,9 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     return { type: "choice", kind: "Послушай и выбери перевод", audio: a.fr, prompt: "", options: ph.map(x => x.ru), answer: a.ru, say: a.fr, sayRu: a.ru, explain: "" }; }
   const dlgText = d => d.lines.map(l => l.fr).join(" ");
   const dlgScript = d => d.lines.map(l => `<b>${esc((d.roles || {})[l.s] || l.s)}:</b> ${esc(l.fr)}`).join("<br>");
-  const quizEx = d => (d.quiz || []).map(q => ({ type: "choice", kind: d.mono ? "Текст на слух" : "Диалог на слух", ask: `«${d.title}» — послушай и ответь`, audio: dlgText(d),
-    prompt: q.q, options: q.o, answer: q.a, say: q.a, explain: dlgScript(d) }));
+  const dlgData = d => ({ title: d.title, mono: !!d.mono, lines: d.lines.map(l => ({ s: l.s, who: d.mono ? "" : (d.roles || {})[l.s] || "", fr: l.fr, ru: l.ru || "" })) });
+  const quizEx = d => (d.quiz || []).map(q => ({ type: "choice", kind: d.mono ? "Текст на слух" : "Диалог на слух", ask: `«${d.title}» — послушай и ответь`, audio: dlgText(d), dlg: dlgData(d),
+    prompt: q.q, options: q.o, answer: q.a, say: q.a, explain: "Текст — в «Показать текст» над вопросом. Незнакомые слова можно сохранить в словарь." }));
   function roleEx(d, me) {
     const RL = d.roles || {}, fields = [], mine = d.lines.filter(l => l.s === me); let buf = [];
     d.lines.forEach(l => { if (l.s === me) { fields.push({ label: "Ты: " + l.ru, answers: [l.fr, ...(l.alt || [])], before: buf }); buf = []; } else buf.push({ fr: l.fr, ru: l.ru, who: RL[l.s] || "" }); });
@@ -5347,7 +5582,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     const cl = [sc.a, sc.b, "var(--pink)", "var(--yellow)", "var(--mint)", "var(--sky)", "var(--coral)", "var(--peach)"];
     return `<button class="item" data-step="${s.id}"><span class="thumb" style="--a:${cl[i % 8]}">${art(cl[(i + 3) % 8], sc.seed + i * 5, i % 3, 80, 80)}<span class="ic">${r ? ICON.check : ICON[s.icon]}</span></span>
       <span><span class="tt">${s.id === "mix" ? "" : `${i + 1}. `}${esc(s.ru)}<span class="fr st-fr">${esc(s.fr)}</span></span><div class="dd">${esc(s.d)}<span class="tmin">≈ ${stepMin(sc.n, s.id)} мин</span></div>
-      ${r ? `<span class="lvl l1">${s.id === "mix" ? "Повторено" : "Сделано"}<span class="best">${s.id === "mix" ? r.d.split("-").reverse().slice(0, 2).join(".") + " · " : ""}лучший результат ${Math.round(r.best * 100)}%</span></span>` : isNext ? `<span class="lvl l2">Следующий шаг</span>` : ""}</span></button>`;
+      ${r ? `<span class="lvl l1">${s.id === "mix" ? "Повторено" : r.manual ? "Засчитано" : "Сделано"}<span class="best">${r.manual ? "отмечено вручную — можно пройти в любой момент" : `${s.id === "mix" ? r.d.split("-").reverse().slice(0, 2).join(".") + " · " : ""}лучший результат ${Math.round(r.best * 100)}%`}</span></span>` : isNext ? `<span class="lvl l2">Следующий шаг</span>` : ""}</span></button>`;
   }
   function lessonHub(n) {
     const L = HWN[n]; if (!L) return home();
@@ -5362,12 +5597,22 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     HWSTEPS.forEach((s, i) => { h += hwRow(s, i, rec[s.id], nx && nx.id === s.id, sc); });
     h += hwRow({ id: "mix", fr: "Révision", ru: "Повтор урока", d: "12 заданий из всех шагов — закрепить через пару дней", icon: "star" }, 7, rec.mix, false, sc);
     const errsL = errList().filter(e => e.n === n);
+    const manual = HWSTEPS.some(s => rec[s.id] && rec[s.id].manual);
+    h += all ? (manual ? `<button class="linkbtn" id="unmark">Снять отметку «засчитано»</button>` : "") : `<button class="linkbtn" id="mark">Уже прошла этот урок — засчитать</button>`;
     if (errsL.length) h += `<button class="err-soon" id="lerr" style="margin-top:12px">Ошибки этого урока: ${errsL.length}. ${errOld().length ? "Разобрать их можно на главной — «Повторим ошибки?»" : "Разберём завтра на главной."}</button>`;
     h += `</div></div>`;
     $app.innerHTML = h;
     $("#bk").onclick = home;
     $app.querySelectorAll("[data-step]").forEach(b => b.onclick = () => b.dataset.step === "mix" ? runHwMix(n) : runHwStep(n, b.dataset.step));
     const le = $("#lerr"); if (le) le.onclick = () => errIntro(!errOld().length);
+    const mk = $("#mark"), um = $("#unmark");
+    if (mk) mk.onclick = () => {
+      showDock("fb", `<div class="fb-h">Засчитать урок ${n}?</div><div class="fb-why">Несделанные шаги отметятся как пройденные, урок станет «усвоен» в прогрессе. Все упражнения останутся — их можно делать когда угодно.</div>
+        <div class="two"><button class="btn ghost" id="no">Отмена</button><button class="btn" id="yes">Засчитать</button></div>`);
+      $("#no").onclick = () => lessonHub(n);
+      $("#yes").onclick = () => { const r2 = S.hw[n] = S.hw[n] || {}; HWSTEPS.forEach(s => { if (!r2[s.id]) r2[s.id] = { best: 0, d: dayStr(), manual: true }; }); save(); lessonHub(n); };
+    };
+    if (um) um.onclick = () => { const r2 = S.hw[n] || {}; HWSTEPS.forEach(s => { if (r2[s.id] && r2[s.id].manual) delete r2[s.id]; }); save(); lessonHub(n); };
     showDock("", nx ? `<button class="btn" id="go">${done ? "Продолжить" : "Начать"}: ${esc(nx.ru)}</button>` : `<button class="btn" id="go">Повторить урок · 12 заданий</button>`);
     $("#go").onclick = () => nx ? runHwStep(n, nx.id) : runHwMix(n);
     window.scrollTo(0, 0);
@@ -5393,6 +5638,8 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   }
 
 
+  myReg();
   home();
+  cloudInit();
 })();
 </script>
