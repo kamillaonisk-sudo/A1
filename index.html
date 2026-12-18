@@ -1016,6 +1016,7 @@ textarea.field { min-height: 110px; resize: vertical; }
 .msg { border-radius: 14px; padding: 9px 12px; font-size: 14.5px; line-height: 1.5; white-space: pre-line; }
 .msg.me { justify-self: end; background: var(--violet); color: #fff; max-width: 85%; }
 .msg.ai { background: #f3efff; }
+.msg .ai-e { white-space: normal; margin: 2px 0; }
 .askrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .askrow .field { font: 500 16px "Nunito", sans-serif; padding: 11px 14px; }
 .askrow .btn { width: auto; padding: 11px 16px; font-size: 15px; }
@@ -1076,6 +1077,18 @@ textarea.field { min-height: 110px; resize: vertical; }
 .lp-bar i.prt::after { content: ""; position: absolute; left: 0; bottom: 0; right: 0; height: var(--p); background: #8fd6a9; }
 .lp-bar i.cur { outline: 2px solid var(--ink); outline-offset: 1px; }
 .lp-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 11.5px; color: var(--muted); font-weight: 700; }
+.ai { background: rgba(255,255,255,.72); border-radius: 14px; padding: 10px 12px; font-size: 14px; display: grid; gap: 8px; }
+.ai-wait { color: var(--muted); font-weight: 700; }
+.ai-r.ok b { color: #128a45; }
+.ai-q { font-size: 13px; color: var(--muted); }
+.ai-tip { font-size: 12px; color: var(--muted); margin: 6px 0 2px; }
+.ai-e { background: #fff; border-radius: 10px; padding: 7px 10px; margin-top: 6px; }
+.ai-e summary { cursor: pointer; font-size: 15px; list-style: none; }
+.ai-e summary::-webkit-details-marker { display: none; }
+.ai-e summary::after { content: " ▾"; color: var(--muted); }
+.ai-e[open] summary::after { content: " ▴"; }
+.ai-e div { margin-top: 6px; font-size: 14px; line-height: 1.4; }
+.ai-fix { margin-top: 8px; font-size: 14px; }
 .dplayer { margin: 0 0 18px; }
 .dp-row { display: flex; gap: 8px; align-items: center; }
 .dp-row .play { flex: 1; justify-content: center; }
@@ -1152,7 +1165,7 @@ details.konsp details.verb { margin-top: 6px; }
 
 /* ---------- dock ---------- */
 .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, var(--bg) 70%, rgba(255,243,227,0)); }
-.dock.fb { background: var(--card); border-radius: 26px 26px 0 0; box-shadow: 0 -6px 30px rgba(23,23,28,.12); padding-top: 18px; }
+.dock.fb { max-height: 82vh; overflow-y: auto; background: var(--card); border-radius: 26px 26px 0 0; box-shadow: 0 -6px 30px rgba(23,23,28,.12); padding-top: 18px; }
 .dock.fb.ok { background: var(--lime); }
 .dock.fb.bad { background: #ffb4a6; }
 .dock-in { max-width: 520px; margin: 0 auto; display: grid; gap: 10px; }
@@ -2784,7 +2797,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
 <script>
 (() => {
   const C = window.COURSE;
-  const VERSION = "19 · 18.12";
+  const VERSION = "20 · 18.12";
   const $app = document.getElementById("app");
   const $dock = document.getElementById("dock");
   const $dockIn = document.getElementById("dockIn");
@@ -3806,6 +3819,11 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     "Объясни правило, а не только ответ. Если её вариант тоже допустим во французском — честно скажи об этом. Если не уверен — так и скажи, не выдумывай. " +
     "Пиши обычным текстом, без заголовков и таблиц; можно выделять **жирным** ключевые слова.";
   const fmt = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  // строки «было → стало — почему» превращаются в ошибки, которые раскрываются по нажатию
+  const fmtChecked = t => String(t).split("\n").map(line => {
+    const m = line.replace(/\*\*/g, "").match(/^\s*(?:[-•*]|\d+[.)])?\s*«?(.+?)»?\s*→\s*«?(.+?)»?\s+[—–-]\s+(.+)$/);
+    return m ? `<details class="ai-e"><summary><span class="bad-w">${esc(m[1])}</span> → <b class="fr">${esc(m[2])}</b></summary><div>${fmt(m[3])}</div></details>` : fmt(line);
+  }).join("\n");
   async function setupAsk(res, corr, reading) {
     const claudeRT = window.claude;
     const sample = claudeRT && claudeRT.use ? await claudeRT.use("sample").catch(() => null) : null;
@@ -4817,6 +4835,47 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   const diffMark = (txt, other, cls) => { const set = new Set(wordsOf(other).map(bare)); return wordsOf(txt).map(w => set.has(bare(w)) || !bare(w) ? esc(w) : `<span class="${cls}">${esc(w)}</span>`).join(" "); };
   const closest = (answers, v) => { const u = new Set(wordsOf(v).map(bare)); let best = answers[0], sc = -1; answers.forEach(a => { const s = wordsOf(a).filter(w => u.has(bare(w))).length; if (s > sc) { sc = s; best = a; } }); return best; };
 
+  // ---------- Claude: «а так можно сказать?» ----------
+  // когда ответ не совпал с учебником: Claude решает, правильно ли и естественно ли так сказать, и объясняет ошибки
+  const aiFits = ex => !ex.audio && !ex.digits && ex.answers && wordsOf(ex.answers[0]).length >= 3;
+  function aiJudge(ex, items, hinted) {
+    const box = $("#ai"); if (!box) return;
+    const token = {}; box._t = token;
+    const alive = () => { const b = $("#ai"); return b && b._t === token; };
+    claudeSample().then(async sample => {
+      if (!sample || !alive()) return;
+      box.hidden = false; box.innerHTML = `<div class="ai-wait">Claude смотрит, можно ли так сказать…</div>`;
+      const wrong = items.map((it, i) => ({ ...it, i })).filter(it => it.wrong);
+      const prompt = "Ты — внимательный преподаватель французского. Ученица (уровень A1, родной язык русский, о себе говорит в женском роде) выполняет задание «" + (ex.kind || "") + "»" + (ex.prompt ? " — «" + ex.prompt + "»" : "") + ".\n" +
+        "Её ответы не совпали с ответом учебника. Для каждого реши: правильно ли и естественно ли так сказать по-французски с тем же смыслом в этой ситуации — не обязательно как в учебнике. Синонимы, другой порядок слов, on вместо nous, другой глагол с тем же смыслом — это нормально. " +
+        "Не придирайся к заглавным буквам, пробелам и знакам препинания. Если ошибка только в значке над буквой — это ошибка, но назови её прямо.\n\n" +
+        wrong.map(it => `#${it.i}\nЗадание: ${it.task}${it.ctx ? "\nКонтекст: " + it.ctx : ""}\nОтвет учебника: ${it.book.join(" | ")}\nЕё ответ: ${it.mine}`).join("\n\n") +
+        "\n\nОтветь ТОЛЬКО JSON-массивом, по объекту на каждый #: [{\"i\": номер, \"ok\": true/false, \"say\": \"одна короткая фраза по-русски: так можно / почему нельзя\", \"errors\": [{\"bad\": \"фрагмент из её ответа\", \"good\": \"как правильно\", \"why\": \"объяснение по-русски, 1–3 простых предложения, с правилом\"}], \"fixed\": \"её фраза с исправлениями (если ok=false)\"}]. ok=true — только если фраза верная и передаёт тот же смысл.";
+      let arr;
+      try {
+        const { text } = await sample([{ role: "user", content: prompt }], { cache: false });
+        arr = JSON.parse((text.match(/\[[\s\S]*\]/) || ["[]"])[0]);
+      } catch (e) { if (alive()) box.innerHTML = `<div class="ai-wait">Claude сейчас не ответил. Если уверена в своём варианте — «Мой вариант верный».</div>`; return; }
+      if (!alive()) return;
+      const res = wrong.map(it => ({ it, a: arr.find(x => x && +x.i === it.i) || {} }));
+      const allOk = res.length && res.every(r => r.a.ok === true);
+      box.innerHTML = res.map(({ it, a }) => {
+        const head = items.length > 1 ? `<div class="ai-q">${esc(it.mine)}</div>` : "";
+        if (a.ok) return `<div class="ai-r ok">${head}<b>✓ Так тоже можно.</b> ${esc(a.say || "")}</div>`;
+        const errs = (a.errors || []).filter(e => e && (e.bad || e.good));
+        return `<div class="ai-r">${head}<b>${esc(a.say || "Так сказать нельзя.")}</b>${errs.length ? `<div class="ai-tip">Нажми на ошибку — объясню:</div>` : ""}
+          ${errs.map(e => `<details class="ai-e"><summary><span class="bad-w">${esc(e.bad || "—")}</span> → <b class="fr">${esc(e.good || "")}</b></summary><div>${esc(e.why || "")}</div></details>`).join("")}
+          ${a.fixed ? `<div class="ai-fix">Исправлено: <b class="fr">${esc(a.fixed)}</b></div>` : ""}</div>`;
+      }).join("");
+      if (allOk) {
+        const d = $("#dock"); if (d) d.className = "dock fb ok";
+        const hh = $("#fbh"); if (hh) hh.innerHTML = `Твой вариант тоже верный ✓ ${sayBtn(ex.say || items[0].mine)}`;
+        const nx = $("#nx"); if (nx) nx.onclick = () => { grade(true, null, null, hinted, true); next(); };
+        const mn = $("#mine"); if (mn) mn.remove();
+      }
+    });
+  }
+
   const RENDER = {
     write(ex, w) {
       let hinted = false;
@@ -4843,11 +4902,12 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
             <div><span class="lbl2">Верно:</span><span class="fr">${diffMark(b, v, "miss-w")}</span></div>${alts.length ? `<div class="alt">Можно и так: ${alts.map(esc).join(" · ")}</div>` : ""}</div>`;
         }).join("");
         enterLock = Date.now() + 400;
-        showDock("fb bad", `<div class="fb-h">Не совсем ${sayBtn(ex.say)}</div>${body}${ex.sayRu ? `<div class="fb-why">${esc(ex.sayRu)}</div>` : ""}
+        showDock("fb bad", `<div class="fb-h" id="fbh">Не совсем ${sayBtn(ex.say)}</div>${body}${ex.sayRu ? `<div class="fb-why">${esc(ex.sayRu)}</div>` : ""}<div class="ai" id="ai" hidden></div>
           <div class="two"><button class="btn ghost" id="mine">Мой вариант верный</button><button class="btn" id="nx">Дальше<span class="kbd">Enter</span></button></div>`);
         $("#nx").onclick = () => { grade(false, null, null, false, true); next(); };
         $("#mine").onclick = () => { grade(true, null, null, hinted, true); next(); };
         speak(ex.say);
+        aiJudge(ex, F.map((f, i) => ({ task: f.label || ex.prompt || "", ctx: (f.before || []).map(b => (b.who ? b.who + ": " : "") + b.fr).join(" / "), book: f.answers, mine: ins[i].value, wrong: !res[i] })), hinted);
       });
       const sync = () => chk.disabled = ins.some(i => !i.value.trim());
       ins.forEach((inp, idx) => {
@@ -4890,6 +4950,17 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
         const v = inp.value; R.given = v;
         if (ex.answers.some(a => norm(a) === norm(v))) return grade(true, null, null, hinted);
         if (ex.answers.some(a => bare(a) === bare(v))) return grade(true, null, "Проверь значки над буквами.", hinted);
+        if (!R.exam && aiFits(ex)) {
+          const b = closest(ex.answers, v);
+          enterLock = Date.now() + 400;
+          showDock("fb bad", `<div class="fb-h" id="fbh">Не совсем ${sayBtn(ex.say || b)}</div><div class="diff"><div><span class="lbl2">Ты:</span><span class="fr">${diffMark(v, b, "bad-w")}</span></div>
+            <div><span class="lbl2">Верно:</span><span class="fr">${diffMark(b, v, "miss-w")}</span></div></div>${ex.explain ? `<div class="fb-why">${ex.explain}</div>` : ""}<div class="ai" id="ai" hidden></div>
+            <div class="two"><button class="btn ghost" id="mine">Мой вариант верный</button><button class="btn" id="nx">Дальше<span class="kbd">Enter</span></button></div>`);
+          $("#nx").onclick = () => { grade(false, null, null, false, true); next(); };
+          $("#mine").onclick = () => { grade(true, null, null, hinted, true); next(); };
+          speak(ex.say || b);
+          return aiJudge(ex, [{ task: ex.ask ? ex.ask + " — " + (ex.prompt || "") : ex.prompt || "", ctx: ex.ru || "", book: ex.answers, mine: v, wrong: true }], hinted);
+        }
         grade(false, esc(ex.answers[0]));
       });
       const sync = () => chk.disabled = !inp.value.trim();
@@ -5045,7 +5116,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
           const { text } = await sample([{ role: "user", content: hwRules() + `\n\n${ex.voice ? "Это расшифровка УСТНОЙ речи: распознавание не ставит знаки препинания и может путать мелочи — не придирайся к пунктуации, заглавным буквам и значкам над буквами.\n" : ""}` +
             `Задание: ${ex.prompt}\nПлан: ${ex.plan.join("; ")}\nОбразец (для ориентира, её текст не обязан с ним совпадать): ${ex.model.map(m => m.fr).join(" ")}\n\nЕё текст: «${txt}»` }],
             { cache: false, onText: ({ text }) => { out.innerHTML = fmt(text); } });
-          out.innerHTML = fmt(text);
+          out.innerHTML = fmtChecked(text);
         } catch (e) {
           out.innerHTML = `<span class="muted">${esc(e && e.code === "rate_limited" ? "Слишком много проверок подряд — попробуй чуть позже." : "Не получилось проверить. Сравни с образцом ниже.")}</span>`;
         }
@@ -5188,7 +5259,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     "профессии, артикли, aller, как дела, avoir, числа до 79, притяжательные (mon / ma / mes), вопросы (quel, où, comment, qui), parler, préférer, aimer, предлоги места, il y a" +
     HWL.filter(l => l.n > 5 && l.n <= unl()).map(l => "; " + l.topics).join("") + ". Не требуй того, что ещё не пройдено. Она сделала домашнее задание — мини-текст.\n" +
     "Ответь по-русски, коротко, обычным текстом без заголовков и таблиц (можно выделять **жирным**):\n" +
-    "1) Ошибки — каждая с новой строки в виде «было → стало — почему» (род, артикль, спряжение, предлог, порядок слов, орфография). Не придумывай ошибок; если её вариант тоже правильный — не исправляй.\n" +
+    "1) Ошибки — каждая с новой строки строго в виде «было → стало — почему» (род, артикль, спряжение, предлог, порядок слов, орфография; «почему» — 1–2 простых предложения с правилом). Оценивай не по учебнику, а по живому французскому: если так можно сказать — это не ошибка, не исправляй. Не придумывай ошибок. Если фраза верная, но звучит неестественно, напиши отдельной строкой «Можно естественнее: …».\n" +
     "2) Если какого-то пункта плана нет — назови его.\n" +
     "3) «Исправленный текст:» — её текст целиком с исправлениями. Сохрани её мысли и простые слова, ничего не усложняй.\n" +
     "4) Одна короткая фраза о том, что получилось хорошо.";
