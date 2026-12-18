@@ -2784,7 +2784,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
 <script>
 (() => {
   const C = window.COURSE;
-  const VERSION = "18 · 16.12";
+  const VERSION = "19 · 18.12";
   const $app = document.getElementById("app");
   const $dock = document.getElementById("dock");
   const $dockIn = document.getElementById("dockIn");
@@ -2937,7 +2937,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(String(text));
     u.lang = "fr-FR"; if (frVoice) u.voice = frVoice;
-    u.rate = slow ? 0.6 : 0.9;
+    u.rate = slow ? 0.5 : 0.85;
     speechSynthesis.speak(u);
   }
   const sayBtn = t => `<button class="say" data-say="${esc(t)}" aria-label="Послушать">${ICON.speak}</button>`;
@@ -2955,12 +2955,12 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   };
   const dpWords = fr => fr.split(/(\s+)/).map(t => { if (/^\s+$/.test(t)) return t; const w = t.replace(/^[«"(¿¡]+|[».,!?;:)"…]+$/g, ""); return w && /[a-zà-ÿœ]/i.test(w) ? t.replace(w, `<span class="tw" data-w="${esc(w)}">${esc(w)}</span>`) : esc(t); }).join("");
   function dlgPlayerHTML(d) {
-    const rate = S.prefs.dRate || 0.8, one = !!S.prefs.dOne;
+    const rate = S.prefs.dRate || 0.65, one = !!S.prefs.dOne;
     return `<div class="dplayer" id="dp">
       <div class="dp-row"><button class="play" id="dpPlay">${DPI.play}<span>Слушать</span></button>
         <button class="dp-b" id="dpPrev" aria-label="Предыдущая реплика">${DPI.prev}</button><button class="dp-b" id="dpRep" aria-label="Повторить реплику">${DPI.again}</button><button class="dp-b" id="dpNext" aria-label="Следующая реплика">${DPI.next}</button></div>
       <div class="dp-pos" id="dpPos">${d.mono ? "Предложение" : "Реплика"} 1 из ${d.lines.length}</div>
-      <div class="dp-opts"><span class="dp-sp">${[0.6, 0.8, 1].map(r => `<button data-rate="${r}" class="${r === rate ? "on" : ""}">${r === 1 ? "1×" : String(r).replace(".", ",") + "×"}</button>`).join("")}</span>
+      <div class="dp-opts"><span class="dp-sp">${[0.5, 0.65, 0.8, 1].map(r => `<button data-rate="${r}" class="${r === rate ? "on" : ""}">${r === 1 ? "1×" : String(r).replace(".", ",") + "×"}</button>`).join("")}</span>
         <label class="dp-one"><input type="checkbox" id="dpOne"${one ? " checked" : ""}> пауза после каждой</label></div>
       <button class="dp-tx" id="dpTx">Показать текст</button>
       <div class="dp-script" id="dpScript" hidden>
@@ -2990,7 +2990,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
       u.lang = "fr-FR"; const vi = roles.indexOf(l.s);
       u.voice = voices.length > 1 ? voices[vi % voices.length] : frVoice || null;
       if (voices.length < 2 && vi % 2 === 1) u.pitch = 1.25;
-      u.rate = S.prefs.dRate || 0.8;
+      u.rate = S.prefs.dRate || 0.65;
       let done = false; const fin = () => { if (done) return; done = true; then && then(); };
       u.onend = fin; u.onerror = fin;
       speechSynthesis.speak(u);
@@ -4724,9 +4724,10 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
       ${R.exam && ex.part ? `<div class="part"><b>${ex.part}</b>${PARTS[ex.part]}</div>` : ""}
       <span class="kind" style="--a:${acc}">${esc(ex.kind)}${retry ? " · ещё раз" : ""}</span>`;
     if (ex.ask) h += `<div class="ask">${esc(ex.ask)}</div>`;
-    if (ex.dlg) h += dlgPlayerHTML(ex.dlg);
+    const dlg = dlgFor(ex);
+    if (dlg) h += dlgPlayerHTML(dlg);
     else if (ex.audio) h += `<div class="listen"><button class="play" data-say="${esc(ex.audio)}">${ICON.speak}Слушать</button>
-      <button class="play slow" data-say="${esc(ex.audio)}" data-slow="1" aria-label="Медленно">0.6×</button></div>`;
+      <button class="play slow" data-say="${esc(ex.audio)}" data-slow="1" aria-label="Медленно">Медленно</button></div>`;
     if (ex.pic) h += `<div class="pic">${ex.pic}</div>`;
     if (ex.reading) h += `<div class="reading">${sayBtn(ex.reading)}${esc(ex.reading)}</div>`;
     if (ex.prompt) h += `<div class="qwrap"><div class="q ${ruQ ? "ru" : ""}">${esc(ex.prompt)}</div>${ex.ru && !ruQ && !ex.noRu ? `<div class="q-ru">${esc(ex.ru)}</div>` : ""}</div>`;
@@ -4736,7 +4737,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     $("#x").onclick = () => { if (hasTTS) speechSynthesis.cancel(); dpStop(); stopMic(); R.back(); };
     RENDER[ex.type](ex, $("#work"));
     if (R.exam) { const hb = $("#hint"); if (hb) hb.remove(); }
-    if (ex.dlg) { R.heard = R.heard || new Set(); const first = !R.heard.has(ex.dlg.title); R.heard.add(ex.dlg.title); dlgPlayerInit(ex.dlg, first); }
+    if (dlg) { R.heard = R.heard || new Set(); const hk = dlg.title + dlg.lines.length; const first = !R.heard.has(hk); R.heard.add(hk); dlgPlayerInit(dlg, first); }
     else if (ex.audio) setTimeout(() => speak(ex.audio), 250);
     window.scrollTo(0, 0);
   }
@@ -5297,6 +5298,16 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   const dlgText = d => d.lines.map(l => l.fr).join(" ");
   const dlgScript = d => d.lines.map(l => `<b>${esc((d.roles || {})[l.s] || l.s)}:</b> ${esc(l.fr)}`).join("<br>");
   const dlgData = d => ({ title: d.title, mono: !!d.mono, lines: d.lines.map(l => ({ s: l.s, who: d.mono ? "" : (d.roles || {})[l.s] || "", fr: l.fr, ru: l.ru || "" })) });
+  let DLGMAP = null;
+  function dlgFor(ex) {
+    if (ex.dlg) return ex.dlg;
+    if (!ex.audio) return null;
+    if (!DLGMAP) { DLGMAP = new Map(); HWL.forEach(L => (L.dialogs || []).forEach(d => DLGMAP.set(dlgText(d), dlgData(d)))); }
+    const hit = DLGMAP.get(ex.audio); if (hit) return hit;
+    const parts = ex.audio.match(/[^.!?…]+[.!?…]+["»]?|[^.!?…]+$/g) || [];
+    if (ex.audio.length < 70 || parts.length < 2) return null;
+    return { title: "Текст", mono: true, lines: parts.map(s => ({ s: "A", who: "", fr: s.trim(), ru: "" })) };
+  }
   const quizEx = d => (d.quiz || []).map(q => ({ type: "choice", kind: d.mono ? "Текст на слух" : "Диалог на слух", ask: `«${d.title}» — послушай и ответь`, audio: dlgText(d), dlg: dlgData(d),
     prompt: q.q, options: q.o, answer: q.a, say: q.a, explain: "Текст — в «Показать текст» над вопросом. Незнакомые слова можно сохранить в словарь." }));
   function roleEx(d, me) {
