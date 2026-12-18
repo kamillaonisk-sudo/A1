@@ -1077,6 +1077,22 @@ textarea.field { min-height: 110px; resize: vertical; }
 .lp-bar i.prt::after { content: ""; position: absolute; left: 0; bottom: 0; right: 0; height: var(--p); background: #8fd6a9; }
 .lp-bar i.cur { outline: 2px solid var(--ink); outline-offset: 1px; }
 .lp-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 11.5px; color: var(--muted); font-weight: 700; }
+.rp-log .bub { margin-right: 28px; }
+.bub.me { background: #e9f9d6; border-radius: 16px 16px 4px 16px; margin: 14px 0 2px 28px; }
+.bub.me .who { color: #2f7d18; }
+.bub.me.fix { background: #ffe2dc; }
+.bub.me.fix .who::after { content: " · правильно так"; text-transform: none; letter-spacing: 0; font-weight: 700; }
+.rp-card { margin-top: 16px; background: var(--card); border-radius: 18px; padding: 12px 12px 6px; box-shadow: 0 1px 0 var(--line); }
+.rp-lbl { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.rp-ru { font-size: 17px; font-weight: 800; margin: 4px 0 10px; }
+.rp-mic { background: var(--coral) !important; color: #fff !important; display: inline-flex; align-items: center; gap: 6px; }
+.rp-mic svg { width: 18px; height: 18px; }
+.rp-mic.on { background: var(--green) !important; animation: pulse 1.2s ease-in-out infinite; }
+.rp-heard { font-size: 13px; min-height: 16px; margin: 4px 2px 6px; }
+.gen-b { margin-top: 4px; }
+.ws-r .gen-go { width: auto; padding: 0 16px; flex: none; }
+.gen-st { min-height: 18px; margin-top: 8px; font-weight: 700; }
+.gen-it { flex: 1; text-align: left; background: none; border: 0; padding: 0; font: inherit; color: inherit; }
 .ai { background: rgba(255,255,255,.72); border-radius: 14px; padding: 10px 12px; font-size: 14px; display: grid; gap: 8px; }
 .ai-wait { color: var(--muted); font-weight: 700; }
 .ai-r.ok b { color: #128a45; }
@@ -2797,7 +2813,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
 <script>
 (() => {
   const C = window.COURSE;
-  const VERSION = "20 · 18.12";
+  const VERSION = "21 · 18.12";
   const $app = document.getElementById("app");
   const $dock = document.getElementById("dock");
   const $dockIn = document.getElementById("dockIn");
@@ -2898,7 +2914,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
         let got; try { got = JSON.parse(d.json); } catch (e) { return; }
         S = Object.assign(blank(), got);
         try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
-        cloudRef = ref; myReg();
+        cloudRef = ref; myReg(); if (migrate()) save();
         if ($app.querySelector(".lprog")) home();
         return;
       }
@@ -3047,6 +3063,14 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     }
     ui();
     if (autoplay && hasTTS) setTimeout(() => { if (DP === st) play(); }, 350);
+  }
+
+  // разовые правки прогресса: урок 5 пройден (отмечено по просьбе)
+  function migrate() {
+    if (S.mig5) return false;
+    S.mig5 = 1; const r = S.hw[5] = S.hw[5] || {};
+    HWSTEPS.forEach(s => { if (!r[s.id]) r[s.id] = { best: 0, d: dayStr(), manual: true }; });
+    return true;
   }
 
   // ---------- мой словарь ----------
@@ -4809,6 +4833,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     const pct = R.total ? R.firstOk / R.total : 1;
     if (R.lesson) { const p = S.lessons[R.lesson.id]; S.lessons[R.lesson.id] = { best: Math.max(pct, p ? p.best : 0) }; }
     if (R.drill) S.best[R.drill] = Math.max(pct, S.best[R.drill] || 0);
+    if (R.genD) R.genD.best = Math.max(pct, R.genD.best || 0);
     if (R.hw) { const L = S.hw[R.hw.n] = S.hw[R.hw.n] || {}, p = L[R.hw.step]; L[R.hw.step] = { best: Math.max(pct, p ? p.best || 0 : 0), d: dayStr() }; }
     S.xp += 20; R.xp += 20; save();
     const s = R.sec || { a: "var(--ink)", b: "var(--lime)", seed: 5 };
@@ -4838,7 +4863,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   // ---------- Claude: «а так можно сказать?» ----------
   // когда ответ не совпал с учебником: Claude решает, правильно ли и естественно ли так сказать, и объясняет ошибки
   const aiFits = ex => !ex.audio && !ex.digits && ex.answers && wordsOf(ex.answers[0]).length >= 3;
-  function aiJudge(ex, items, hinted) {
+  function aiJudge(ex, items, hinted, onOk) {
     const box = $("#ai"); if (!box) return;
     const token = {}; box._t = token;
     const alive = () => { const b = $("#ai"); return b && b._t === token; };
@@ -4849,7 +4874,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
       const prompt = "Ты — внимательный преподаватель французского. Ученица (уровень A1, родной язык русский, о себе говорит в женском роде) выполняет задание «" + (ex.kind || "") + "»" + (ex.prompt ? " — «" + ex.prompt + "»" : "") + ".\n" +
         "Её ответы не совпали с ответом учебника. Для каждого реши: правильно ли и естественно ли так сказать по-французски с тем же смыслом в этой ситуации — не обязательно как в учебнике. Синонимы, другой порядок слов, on вместо nous, другой глагол с тем же смыслом — это нормально. " +
         "Не придирайся к заглавным буквам, пробелам и знакам препинания. Если ошибка только в значке над буквой — это ошибка, но назови её прямо.\n\n" +
-        wrong.map(it => `#${it.i}\nЗадание: ${it.task}${it.ctx ? "\nКонтекст: " + it.ctx : ""}\nОтвет учебника: ${it.book.join(" | ")}\nЕё ответ: ${it.mine}`).join("\n\n") +
+        wrong.map(it => `#${it.i}\nЗадание: ${it.task}${it.ctx ? "\nКонтекст: " + it.ctx : ""}\nОтвет учебника: ${it.book.join(" | ")}\nЕё ответ: ${it.mine}${it.voice ? "\n(ответ надиктован голосом: распознавание не ставит знаков и может путать созвучные слова и значки над буквами — за это не снижай, оценивай саму фразу)" : ""}`).join("\n\n") +
         "\n\nОтветь ТОЛЬКО JSON-массивом, по объекту на каждый #: [{\"i\": номер, \"ok\": true/false, \"say\": \"одна короткая фраза по-русски: так можно / почему нельзя\", \"errors\": [{\"bad\": \"фрагмент из её ответа\", \"good\": \"как правильно\", \"why\": \"объяснение по-русски, 1–3 простых предложения, с правилом\"}], \"fixed\": \"её фраза с исправлениями (если ok=false)\"}]. ok=true — только если фраза верная и передаёт тот же смысл.";
       let arr;
       try {
@@ -4867,7 +4892,8 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
           ${errs.map(e => `<details class="ai-e"><summary><span class="bad-w">${esc(e.bad || "—")}</span> → <b class="fr">${esc(e.good || "")}</b></summary><div>${esc(e.why || "")}</div></details>`).join("")}
           ${a.fixed ? `<div class="ai-fix">Исправлено: <b class="fr">${esc(a.fixed)}</b></div>` : ""}</div>`;
       }).join("");
-      if (allOk) {
+      if (allOk && onOk) onOk();
+      else if (allOk) {
         const d = $("#dock"); if (d) d.className = "dock fb ok";
         const hh = $("#fbh"); if (hh) hh.innerHTML = `Твой вариант тоже верный ✓ ${sayBtn(ex.say || items[0].mine)}`;
         const nx = $("#nx"); if (nx) nx.onclick = () => { grade(true, null, null, hinted, true); next(); };
@@ -4876,8 +4902,100 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     });
   }
 
+  // ---------- диалог по ролям: по одной реплике, можно сказать голосом ----------
+  const isRole = ex => ex.type === "write" && (ex.role || /^Диалог/.test(ex.kind || ""));
+  function roleRender(ex, w) {
+    const F = ex.fields, res = [], given = [];
+    let j = 0, hinted = false;
+    w.innerHTML = `<div class="rp-log" id="rplog"></div><div id="rpturn"></div>`;
+    const log = w.querySelector("#rplog"), turn = w.querySelector("#rpturn");
+    const meBub = (fr, ru, cls) => `<div class="bub me ${cls || ""}">${sayBtn(fr)}<div><div class="who">Ты</div><div class="fr">${esc(fr)}</div>${ru ? `<div class="ru">${esc(ru)}</div>` : ""}</div></div>`;
+    const playSeq = (arr, then) => {
+      if (!hasTTS || !arr.length) return then && then();
+      speechSynthesis.cancel(); let i = 0;
+      const go = () => { if (i >= arr.length) return then && then(); const u = new SpeechSynthesisUtterance(arr[i++]); u.lang = "fr-FR"; if (frVoice) u.voice = frVoice; u.rate = S.prefs.dRate || 0.65;
+        let d = false; const fin = () => { if (d) return; d = true; setTimeout(go, 450); }; u.onend = fin; u.onerror = fin; speechSynthesis.speak(u); };
+      go();
+    };
+    const accept = (v, voice) => { const f = F[j];
+      const n1 = f.answers.find(a => norm(a) === norm(v)); if (n1) return { ok: true, show: voice ? n1 : v };
+      const n2 = f.answers.find(a => bare(a) === bare(v)); if (n2) return { ok: true, show: n2 };
+      if (voice && f.answers.some(a => sayScore(v, a) >= Math.max(.85, sayNeed(a)))) return { ok: true, show: closest(f.answers, v) };
+      return { ok: false };
+    };
+    const advance = (ok, shown) => { const f = F[j]; res[j] = ok; log.insertAdjacentHTML("beforeend", meBub(shown, ok ? "" : f.label.replace(/^Ты:\s*/, ""), ok ? "ok" : "fix")); j++; step(); };
+    function step() {
+      stopMic();
+      if (j >= F.length) {
+        (ex.tail || []).forEach(b => log.insertAdjacentHTML("beforeend", bubble(b)));
+        turn.innerHTML = "";
+        const all = res.every(Boolean); R.given = given.join(" / ");
+        playSeq((ex.tail || []).map(b => b.fr));
+        return grade(all, null, all ? "Весь диалог — без ошибок." : "Реплики с ошибками отмечены — диалог вернётся в конце, чтобы закрепить.", hinted);
+      }
+      const f = F[j], before = f.before || [];
+      before.forEach(b => log.insertAdjacentHTML("beforeend", bubble(b)));
+      const mic = SRC && !srOff;
+      turn.innerHTML = `<div class="rp-card"><div class="rp-lbl">Твоя реплика ${j + 1} из ${F.length}</div><div class="rp-ru">${esc(f.label.replace(/^Ты:\s*/, ""))}</div>
+        <input class="field" id="rpin" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${mic ? "Скажи или напиши" : "По-французски"}">
+        <div class="tools">${mic ? `<button class="hint rp-mic" type="button" id="rpmic">${ICON.mic}Сказать</button>` : ""}${["é", "è", "ê", "à", "ç", "'", "?"].map(c => `<button data-c="${c}" type="button">${c}</button>`).join("")}<button class="hint" type="button" id="hint">Подсказка</button>${before.length ? `<button class="hint" type="button" id="rpagain">${ICON.speak}Ещё раз</button>` : ""}</div>
+        <div class="rp-heard muted" id="rpst"></div></div>`;
+      const inp = turn.querySelector("#rpin"), st = turn.querySelector("#rpst"); let voice = false;
+      const chk = checkDock(() => check());
+      const sync = () => chk.disabled = !inp.value.trim();
+      inp.oninput = () => { voice = false; sync(); };
+      turn.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { const p = inp.selectionStart ?? inp.value.length; inp.value = inp.value.slice(0, p) + b.dataset.c + inp.value.slice(inp.selectionEnd ?? p); inp.focus(); inp.setSelectionRange(p + 1, p + 1); sync(); });
+      turn.querySelector("#hint").onclick = () => { const lv = inp.value.toLowerCase(), a = f.answers.find(x => x.toLowerCase().startsWith(lv)) || closest(f.answers, inp.value); let i = 0;
+        while (i < inp.value.length && i < a.length && inp.value[i].toLowerCase() === a[i].toLowerCase()) i++; inp.value = a.slice(0, i + 1); hinted = true; voice = false; inp.focus(); sync(); };
+      const ag = turn.querySelector("#rpagain"); if (ag) ag.onclick = () => playSeq(before.map(b => b.fr));
+      const mb = turn.querySelector("#rpmic");
+      if (mb) mb.onclick = () => {
+        if (curRec) return stopMic(true);
+        if (hasTTS) speechSynthesis.cancel();
+        mb.classList.add("on"); mb.lastChild.textContent = "Готово"; st.textContent = "Говори спокойно, я жду, пока договоришь. Закончила — нажми «Готово».";
+        showDock("", `<button class="btn" id="mdone">Готово — проверить</button>`); $("#mdone").onclick = () => stopMic(true);
+        listenFr(t => { inp.value = t; }, alts => {
+          mb.classList.remove("on"); mb.lastChild.textContent = "Сказать ещё раз";
+          const c2 = checkDock(() => check()); c2.disabled = !inp.value.trim();
+          if (!alts || !alts.length) { st.textContent = alts ? "Не расслышала — нажми «Сказать» и попробуй ещё раз." : ""; return; }
+          let best = alts[0], sc = -1; alts.forEach(a => f.answers.forEach(t => { const s = sayScore(a, t); if (s > sc) { sc = s; best = a; } }));
+          inp.value = best; voice = true; c2.disabled = false;
+          st.textContent = "Услышала так. Можно поправить текст и нажать «Проверить».";
+          if (accept(best, true).ok) check();
+        }, err => { mb.remove(); st.textContent = err + " Напиши текстом."; checkDock(() => check()).disabled = !inp.value.trim(); },
+        { enough: t => f.answers.some(a => sayScore(t, a) >= Math.max(.85, sayNeed(a))) });
+      };
+      function check() {
+        const v = inp.value.trim(); if (!v || inp.disabled) return;
+        inp.disabled = true; stopMic(); given.push(v);
+        const a = accept(v, voice);
+        if (a.ok) { hideDock(); return advance(true, a.show || v); }
+        const b = closest(f.answers, v), alts = f.answers.filter(x => x !== b);
+        enterLock = Date.now() + 400;
+        showDock("fb bad", `<div class="fb-h" id="fbh">Не совсем ${sayBtn(b)}</div><div class="diff"><div><span class="lbl2">${voice ? "Услышала" : "Ты"}:</span><span class="fr">${diffMark(v, b, "bad-w")}</span></div>
+          <div><span class="lbl2">Верно:</span><span class="fr">${diffMark(b, v, "miss-w")}</span></div>${alts.length ? `<div class="alt">Можно и так: ${alts.map(esc).join(" · ")}</div>` : ""}</div><div class="ai" id="ai" hidden></div>
+          <div class="two"><button class="btn ghost" id="mine">Мой вариант верный</button><button class="btn" id="nx">Дальше<span class="kbd">Enter</span></button></div>`);
+        speak(b);
+        $("#nx").onclick = () => { hideDock(); advance(false, b); };
+        $("#mine").onclick = () => { hideDock(); advance(true, v); };
+        aiJudge(ex, [{ task: "реплика в диалоге «" + (ex.prompt || "") + "»: " + f.label.replace(/^Ты:\s*/, ""), ctx: before.map(x => (x.who ? x.who + ": " : "") + x.fr).join(" / "), book: f.answers, mine: v, wrong: true, voice }], hinted, () => {
+          const d = $("#dock"); if (d) d.className = "dock fb ok";
+          const hh = $("#fbh"); if (hh) hh.innerHTML = `Так тоже можно ✓ ${sayBtn(v)}`;
+          const nx = $("#nx"); if (nx) nx.onclick = () => { hideDock(); advance(true, v); };
+          const mn = $("#mine"); if (mn) mn.remove();
+        });
+      }
+      sync();
+      const go = () => { if (!matchMedia("(pointer: coarse)").matches && !inp.disabled) inp.focus(); };
+      playSeq(before.map(b => b.fr), go);
+      setTimeout(() => turn.scrollIntoView({ block: "end", behavior: "smooth" }), 60);
+    }
+    step();
+  }
+
   const RENDER = {
     write(ex, w) {
+      if (isRole(ex)) return roleRender(ex, w);
       let hinted = false;
       const F = ex.fields;
       w.innerHTML = (ex.chips ? `<div class="chipsline">${ex.chips.map(c => `<span class="w">${esc(c)}</span>`).join("")}</div>` : "") +
@@ -5296,7 +5414,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   }
   // сколько примерно займёт: секунды на задание по типу (+ озвучка и разбор ответа)
   const exSec = ex => ({ choice: 12, input: 20, order: 25, find: 20, match: 40, speak: 30, open: 60, compose: ex.voice ? 300 : 420,
-    write: 10 + (ex.fields || []).reduce((s, f) => s + 25 + (f.before || []).length * 6, 0) + (ex.tail || []).length * 6 }[ex.type] || 15) + (ex.audio ? 8 : 0) + 5;
+    write: 10 + (ex.fields || []).reduce((s, f) => s + 25 + (f.before || []).length * (ex.role ? 9 : 6), 0) + (ex.tail || []).length * 6 }[ex.type] || 15) + (ex.audio ? 8 : 0) + 5;
   const EST = {};
   const stepMin = (n, st) => { const k = n + st;
     if (EST[k] == null) { let set = []; try { set = st === "mix" ? Array(12).fill({ type: "input" }) : hwBuild(n, st); } catch (e) {} EST[k] = Math.max(1, Math.round(set.reduce((s, ex) => s + exSec(ex), 0) * 1.15 / 60)); }
@@ -5386,7 +5504,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     d.lines.forEach(l => { if (l.s === me) { fields.push({ label: "Ты: " + l.ru, answers: [l.fr, ...(l.alt || [])], before: buf }); buf = []; } else buf.push({ fr: l.fr, ru: l.ru, who: RL[l.s] || "" }); });
     if (!fields.length) return null;
     const role = RL[me] && RL[me] !== "ты" ? `Ты — ${RL[me]}. ` : "";
-    return { type: "write", kind: me === d.me ? "Диалог по ролям" : "Диалог · другая роль", ask: `${role}Напиши свои реплики по-французски`, prompt: d.title, fields, tail: buf,
+    return { type: "write", role: true, kind: me === d.me ? "Диалог по ролям" : "Диалог · другая роль", ask: `${role}Слушай собеседника и отвечай — голосом или текстом, по одной реплике`, prompt: d.title, fields, tail: buf,
       say: mine.map(l => l.fr).join(" "), sayRu: mine.map(l => l.ru).join(" "), explain: "" };
   }
   const spk = o => ({ type: "speak", say: o.answers[0], sayRu: o.sayRu || "", explain: "", ...o });
@@ -5666,6 +5784,90 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
       <span><span class="tt">${s.id === "mix" ? "" : `${i + 1}. `}${esc(s.ru)}<span class="fr st-fr">${esc(s.fr)}</span></span><div class="dd">${esc(s.d)}<span class="tmin">≈ ${stepMin(sc.n, s.id)} мин</span></div>
       ${r ? `<span class="lvl l1">${s.id === "mix" ? "Повторено" : r.manual ? "Засчитано" : "Сделано"}<span class="best">${r.manual ? "отмечено вручную — можно пройти в любой момент" : `${s.id === "mix" ? r.d.split("-").reverse().slice(0, 2).join(".") + " · " : ""}лучший результат ${Math.round(r.best * 100)}%`}</span></span>` : isNext ? `<span class="lvl l2">Следующий шаг</span>` : ""}</span></button>`;
   }
+  // ---------- новое от Claude: свежие ситуации на материале урока и прошлых уроков ----------
+  const genList = n => { S.gen = S.gen || {}; return S.gen[n] || (S.gen[n] = []); };
+  function genPrompt(n, kind, topic) {
+    const L = HWN[n], upto = HWL.filter(l => l.n <= n);
+    const cur = wordsOfL(L).map(w => WORD[w]).filter(Boolean).map(w => w.fr + " — " + w.ru);
+    const old = shuffle(HWL.filter(l => l.n < n).flatMap(l => wordsOfL(l).map(w => WORD[w]).filter(Boolean))).slice(0, 45).map(w => w.fr + " — " + w.ru);
+    const seen = genList(n).map(g => g.title).concat((L.dialogs || []).map(d => d.title)).join("; ");
+    const what = kind === "text" ? "короткий текст (история, письмо подруге, пост или объявление) от первого лица или о ком-то, 6–9 предложений" :
+      "диалог из жизни, 7–10 реплик, два участника; второй участник — сама ученица (роль B, «ты»), о себе она говорит в женском роде";
+    return "Ты составляешь упражнения по французскому для ученицы уровня A1 (родной язык русский).\n" +
+      `Сейчас урок ${n}: «${L.fr}» — ${L.ru}. Темы урока: ${L.topics}.\nФразы урока: ${(L.phrases || []).map(p => p.fr).join(" | ")}\nСлова урока: ${cur.join("; ")}\n` +
+      `Слова прошлых уроков (используй хотя бы 6 из них): ${old.join("; ")}\nВся пройденная грамматика: ${upto.map(l => l.n + ") " + l.topics).join(" · ")}\n\n` +
+      `Придумай НОВЫЙ ${what}${topic ? ` на тему: «${topic}»` : ", в новой ситуации, не как в учебнике"}. Уже были: ${seen}.\n` +
+      "Правила: только грамматика и слова уровня пройденных уроков (максимум 3 новых простых слова — перечисли их в new); короткие естественные фразы, как говорят французы; без редких времён, которых ещё не было.\n" +
+      "Ответь ТОЛЬКО JSON без пояснений:\n" +
+      (kind === "text"
+        ? '{"title":"название по-русски","mono":true,"lines":[{"fr":"предложение","ru":"перевод"}],"quiz":[{"q":"вопрос по-русски","a":"верный ответ по-русски","o":["неверный","неверный"]}],"new":[["слово","перевод"]]}'
+        : '{"title":"название по-русски","roles":{"A":"кто это по-русски","B":"ты"},"lines":[{"s":"A","fr":"реплика","ru":"перевод"},{"s":"B","fr":"...","ru":"..."}],"quiz":[{"q":"вопрос по-русски","a":"верный ответ","o":["неверный","неверный"]}],"new":[["слово","перевод"]]}') +
+      "\nВ quiz — 3 вопроса на понимание.";
+  }
+  function genClean(o, kind) {
+    if (!o || !Array.isArray(o.lines)) return null;
+    const mono = kind === "text";
+    const lines = o.lines.filter(l => l && l.fr && l.ru).slice(0, 12).map(l => ({ s: mono ? "N" : (l.s === "B" ? "B" : "A"), fr: String(l.fr).trim(), ru: String(l.ru).trim() }));
+    if (lines.length < 4 || (!mono && !lines.some(l => l.s === "B"))) return null;
+    const quiz = (o.quiz || []).filter(q => q && q.q && q.a && Array.isArray(q.o) && q.o.length).slice(0, 4).map(q => ({ q: String(q.q), a: String(q.a), o: uniq([String(q.a), ...q.o.map(String)]).slice(0, 3) })).filter(q => q.o.length >= 2);
+    return { title: String(o.title || "Новая ситуация").slice(0, 60), mono, me: mono ? null : "B", roles: mono ? { N: "" } : { A: String((o.roles || {}).A || "собеседник").slice(0, 30), B: "ты" },
+      lines, quiz, nw: (o.new || []).filter(x => Array.isArray(x) && x[0] && x[1]).slice(0, 5).map(x => [String(x[0]), String(x[1])]), d: dayStr(), gen: true };
+  }
+  function genSet(d) {
+    const out = [...quizEx(d)];
+    if (!d.mono) { const r1 = roleEx(d, "B"); if (r1) out.push(r1); }
+    const pool = shuffle(d.lines.filter(l => d.mono || l.s === "B"));
+    pool.slice(0, 3).forEach(l => out.push({ type: "write", kind: "Переведи на французский", prompt: l.ru, fields: [{ label: "", answers: [l.fr] }], say: l.fr, sayRu: l.ru, explain: "" }));
+    pool.slice(3, 5).forEach(l => out.push(spk({ kind: "Скажи по-французски", prompt: l.ru, answers: [l.fr], sayRu: l.ru })));
+    if (!d.mono) { const r2 = roleEx(d, "A"); if (r2) out.push(r2); }
+    return out;
+  }
+  function runGen(n, i) {
+    const d = genList(n)[i]; if (!d) return aiHub(n);
+    startSession(genSet(d), { genD: d, title: d.title, sec: { a: "var(--violet)", b: "var(--lime)", seed: 404 + i }, back: () => aiHub(n), again: () => runGen(n, i) });
+  }
+  function aiHub(n) {
+    const L = HWN[n], list = genList(n);
+    let h = `<div class="hero" style="--a:var(--violet)">${art("var(--lime)", 404, 1, 400, 170)}
+        <div class="bar-top"><button class="round" id="bk" aria-label="Назад">${ICON.back}</button><h1 class="fr">Leçon ${n} · nouveau</h1></div></div>
+      <div class="sheet"><h2>Новое от Claude</h2><div class="sub">${esc(L.ru)} · ≈ 8–10 мин на одну ситуацию</div>
+      <p class="muted hw-how">Claude придумывает новую ситуацию на материале этого урока и слов из прошлых уроков. Дальше: послушать (с паузой и текстом), ответить на вопросы, сыграть свою роль голосом или текстом, перевести и сказать вслух.</p>
+      <div class="two gen-b"><button class="btn" id="gD">Новый диалог</button><button class="btn ghost" id="gT">Новый текст</button></div>
+      <div class="ws-r" style="margin-top:10px"><input class="field" id="gTopic" placeholder="Своя тема"><button class="btn ghost gen-go" id="gC">Придумать</button></div>
+      <div class="gen-st muted" id="gSt"></div>`;
+    if (list.length) h += `<h3 class="h-sm">Уже придумано</h3><div class="list">` + list.map((d, i) => `<div class="mw"><button class="gen-it" data-g="${i}"><b>${esc(d.title)}</b><span class="muted"> · ${d.mono ? "текст" : "диалог"} · ${d.d.split("-").reverse().slice(0, 2).join(".")}${d.best != null ? ` · ${Math.round(d.best * 100)}%` : ""}</span>${d.nw && d.nw.length ? `<div class="muted mw-c">Новые слова: ${d.nw.map(x => esc(x[0]) + " — " + esc(x[1])).join(", ")}</div>` : ""}</button><button class="mw-x" data-gdel="${i}" aria-label="Удалить">×</button></div>`).join("") + `</div>`;
+    h += `</div>`;
+    $app.innerHTML = h;
+    $("#bk").onclick = () => lessonHub(n);
+    $app.querySelectorAll("[data-g]").forEach(b => b.onclick = () => runGen(n, +b.dataset.g));
+    $app.querySelectorAll("[data-gdel]").forEach(b => b.onclick = () => { list.splice(+b.dataset.gdel, 1); save(); aiHub(n); });
+    const st = $("#gSt"); let busy = false;
+    const make = async (kind, topic) => {
+      if (busy) return; busy = true;
+      const sample = await claudeSample();
+      if (!sample) { st.textContent = "Здесь Claude недоступен: открой приложение по ссылке в Claude."; busy = false; return; }
+      $app.querySelectorAll(".gen-b button, #gC").forEach(b => b.disabled = true);
+      st.textContent = "Claude придумывает… обычно 10–30 секунд";
+      let d = null;
+      for (let t = 0; t < 2 && !d; t++) {
+        try {
+          const { text } = await sample([{ role: "user", content: genPrompt(n, kind, topic) }], { cache: false, onText: ({ text }) => { st.textContent = `Claude пишет… ${(text.match(/"fr"/g) || []).length} ${kind === "text" ? "предл." : "реплик"}`; } });
+          d = genClean(JSON.parse((text.match(/\{[\s\S]*\}/) || ["{}"])[0]), kind);
+        } catch (e) { if (e && e.code === "rate_limited") { st.textContent = "Слишком много запросов подряд — попробуй через минуту."; busy = false; $app.querySelectorAll(".gen-b button, #gC").forEach(b => b.disabled = false); return; } }
+      }
+      busy = false;
+      if (!d) { st.textContent = "Не получилось — попробуй ещё раз."; $app.querySelectorAll(".gen-b button, #gC").forEach(b => b.disabled = false); return; }
+      list.unshift(d); if (list.length > 8) list.length = 8;
+      const all = Object.values(S.gen).reduce((s, a) => s + a.length, 0); if (all > 40) list.length = Math.max(1, list.length - 1);
+      save(); runGen(n, 0);
+    };
+    $("#gD").onclick = () => make("dialog");
+    $("#gT").onclick = () => make("text");
+    $("#gC").onclick = () => { const t = $("#gTopic").value.trim(); if (t) make("dialog", t.slice(0, 120)); };
+    showDock("", `<button class="btn ghost" id="bk2">К уроку</button>`); $("#bk2").onclick = () => lessonHub(n);
+    window.scrollTo(0, 0);
+  }
+
   function lessonHub(n) {
     const L = HWN[n]; if (!L) return home();
     const sc = { ...hwSec(n), n }, rec = hwRec(n), done = hwDone(n), nx = hwNext(n), all = done === HWSTEPS.length;
@@ -5678,6 +5880,9 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
       <h3 class="h-sm">Домашка</h3><p class="muted hw-how">От «понимаю» к «говорю сама»: шаги по порядку, можно по одному в день. Ошибки уходят в «Повторение» на главной. Через 3 дня после сдачи — повтори урок миксом.</p><div class="list">`;
     HWSTEPS.forEach((s, i) => { h += hwRow(s, i, rec[s.id], nx && nx.id === s.id, sc); });
     h += hwRow({ id: "mix", fr: "Révision", ru: "Повтор урока", d: "12 заданий из всех шагов — закрепить через пару дней", icon: "star" }, 7, rec.mix, false, sc);
+    const gn = genList(n).length;
+    h += `<button class="item" id="aiHub"><span class="thumb" style="--a:var(--violet)">${art("var(--lime)", 404, 1, 80, 80)}<span class="ic">${ICON.chat}</span></span>
+      <span><span class="tt">Новое от Claude<span class="fr st-fr">Nouveau</span></span><div class="dd">Новые диалоги и тексты на этом уроке + слова прошлых уроков<span class="tmin">≈ 10 мин</span></div>${gn ? `<span class="lvl l1">Придумано: ${gn}</span>` : `<span class="lvl l2">Дополнительно</span>`}</span></button>`;
     const errsL = errList().filter(e => e.n === n);
     const manual = HWSTEPS.some(s => rec[s.id] && rec[s.id].manual);
     h += all ? (manual ? `<button class="linkbtn" id="unmark">Снять отметку «засчитано»</button>` : "") : `<button class="linkbtn" id="mark">Уже прошла этот урок — засчитать</button>`;
@@ -5686,6 +5891,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     $app.innerHTML = h;
     $("#bk").onclick = home;
     $app.querySelectorAll("[data-step]").forEach(b => b.onclick = () => b.dataset.step === "mix" ? runHwMix(n) : runHwStep(n, b.dataset.step));
+    $("#aiHub").onclick = () => aiHub(n);
     const le = $("#lerr"); if (le) le.onclick = () => errIntro(!errOld().length);
     const mk = $("#mark"), um = $("#unmark");
     if (mk) mk.onclick = () => {
@@ -5720,6 +5926,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   }
 
 
+  migrate();
   myReg();
   home();
   cloudInit();
