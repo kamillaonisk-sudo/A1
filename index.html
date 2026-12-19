@@ -161,7 +161,8 @@ window.COURSE = {
 
     { theme: "Дом и вещи", w: "maison", g: "f", pl: "maisons", ru: "дом", rupl: "дома", rg: "m" },
     { theme: "Дом и вещи", w: "appartement", g: "m", pl: "appartements", ru: "квартира", rupl: "квартиры", rg: "f" },
-    { theme: "Дом и вещи", w: "chambre", g: "f", pl: "chambres", ru: "комната", rupl: "комнаты", rg: "f" },
+    { theme: "Дом и вещи", w: "chambre", g: "f", pl: "chambres", ru: "спальня (своя комната)", rupl: "спальни", rg: "f" },
+    { theme: "Дом и вещи", w: "pièce", g: "f", pl: "pièces", ru: "комната", rupl: "комнаты" },
     { theme: "Дом и вещи", w: "voiture", g: "f", pl: "voitures", ru: "машина", rupl: "машины", rg: "f", gpl: "машин" },
     { theme: "Дом и вещи", w: "livre", g: "m", pl: "livres", ru: "книга", rupl: "книги", rg: "f", gpl: "книг" },
     { theme: "Дом и вещи", w: "téléphone", g: "m", pl: "téléphones", ru: "телефон", rupl: "телефоны", rg: "m", gpl: "телефонов" },
@@ -1109,6 +1110,28 @@ textarea.field { min-height: 110px; resize: vertical; }
 .pl-rule { font-size: 13px; color: var(--muted); line-height: 1.5; }
 .pl-rule b { color: var(--ink); }
 [hidden] { display: none !important; }
+.know-card { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; width: 100%; text-align: left; background: var(--card); border: 0; border-radius: 18px; padding: 12px 14px; margin: 0 0 12px; box-shadow: 0 1px 0 var(--line); font: inherit; color: inherit; cursor: pointer; }
+.know-card .kc-l b { display: block; font: 700 18px "Fredoka", sans-serif; }
+.know-card .kc-l span, .know-card .kc-r span { font-size: 13px; color: var(--muted); }
+.know-card .kc-r { text-align: right; }
+.know-card .kc-r b { display: block; font: 700 22px "Fredoka", sans-serif; }
+.know-card .kc-bar, .kn-bar, .kn-m { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: #f0e2cf; overflow: hidden; display: block; }
+.know-card .kc-bar i, .kn-bar i, .kn-m i { display: block; height: 100%; background: var(--green); border-radius: 99px; }
+.kn-big { background: var(--card); border-radius: 18px; padding: 12px 14px; margin: 12px 0; box-shadow: 0 1px 0 var(--line); display: grid; gap: 8px; }
+.kn-h { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.kn-h b { font: 700 20px "Fredoka", sans-serif; } .kn-h span { font-size: 13px; color: var(--muted); }
+.kn-bar { height: 12px; }
+.kn-how summary { font-size: 13px; color: var(--muted); cursor: pointer; } .kn-how div { font-size: 13px; line-height: 1.45; margin-top: 6px; }
+.kn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kn-s { background: var(--card); border-radius: 16px; padding: 10px 12px; display: grid; gap: 4px; align-content: start; box-shadow: 0 1px 0 var(--line); }
+.kn-s b { font: 700 24px "Fredoka", sans-serif; } .kn-s span { font-size: 13px; line-height: 1.25; } .kn-s small { font-size: 11.5px; color: var(--muted); line-height: 1.3; }
+.kn-m { height: 6px; }
+.kn-can { display: flex; flex-wrap: wrap; gap: 6px; } .kn-can span { background: #e3f7e9; color: #128a45; border-radius: 12px; padding: 6px 10px; font-weight: 700; font-size: 14px; }
+.kn-gr { display: grid; gap: 6px; }
+.kn-gl { display: grid; grid-template-columns: 28px 1fr 18px; gap: 8px; align-items: center; background: var(--card); border-radius: 12px; padding: 7px 10px; font-size: 13.5px; }
+.kn-gl b { font: 700 15px "Fredoka", sans-serif; color: var(--muted); } .kn-gl em { color: #d4452b; font-style: normal; font-weight: 700; } .kn-gl i { font-style: normal; color: #128a45; font-weight: 800; }
+.kn-gl.no { opacity: .55; } .kn-gl.ok { background: #effaf2; }
+.kn-words { display: grid; gap: 4px; font-size: 14px; }
 .ai-steps { margin-top: 8px; display: grid; gap: 8px; }
 .ai-st { background: #fff; border-radius: 12px; padding: 9px 11px; display: grid; gap: 4px; white-space: normal; }
 .ai-n { font: 800 11px "Nunito", sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
@@ -1462,8 +1485,8 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     phrases: ph([["J'habite au deuxième étage.", "Я живу на втором (франц.) этаже."], ["La cuisine est à gauche de l'entrée.", "Кухня слева от входа."], ["Le salon est au bout du couloir.", "Гостиная в конце коридора."],
       ["C'est un appartement calme et lumineux.", "Тихая светлая квартира."], ["Je cherche un appartement à louer.", "Я ищу квартиру в аренду."], ["Le loyer est de 900 euros par mois.", "Аренда 900 евро в месяц."],
       ["L'appartement se trouve au centre-ville.", "Квартира в центре города."], ["Il fait combien de mètres carrés ?", "Сколько в ней квадратных метров?"], ["Nous achetons une maison.", "Мы покупаем дом."], ["Il y a un balcon ?", "Там есть балкон?"]]),
-    vocab: [["un salon", "гостиная"], ["une cuisine", "кухня"], ["une chambre", "спальня, комната"], ["une salle de bain", "ванная"], ["des toilettes", "туалет"], ["une entrée", "прихожая, вход"],
-      ["un couloir", "коридор"], ["un balcon", "балкон"], ["un immeuble", "многоквартирный дом"], ["un étage", "этаж"], ["le rez-de-chaussée", "первый этаж"], ["une pièce", "комната (в счёте)"],
+    vocab: [["un salon", "гостиная"], ["une cuisine", "кухня"], ["une chambre", "спальня"], ["une salle de bain", "ванная"], ["des toilettes", "туалет"], ["une entrée", "прихожая, вход"],
+      ["un couloir", "коридор"], ["un balcon", "балкон"], ["un immeuble", "многоквартирный дом"], ["un étage", "этаж"], ["le rez-de-chaussée", "первый этаж"], ["une pièce", "комната"],
       ["calme", "тихий"], ["lumineux", "светлый"], ["sombre", "тёмный"], ["spacieux", "просторный"], ["bruyant", "шумный"], ["acheter", "покупать"], ["vendre", "продавать"], ["louer", "снимать, сдавать"],
       ["le loyer", "арендная плата"], ["une annonce", "объявление"], ["se trouver", "находиться"]],
     rules: {
@@ -2836,7 +2859,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
 <script>
 (() => {
   const C = window.COURSE;
-  const VERSION = "23 · 19.12";
+  const VERSION = "24 · 19.12";
   const $app = document.getElementById("app");
   const $dock = document.getElementById("dock");
   const $dockIn = document.getElementById("dockIn");
@@ -3190,6 +3213,16 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   // ================================================================
   const PRON = ["je", "tu", "il", "elle", "nous", "vous", "ils", "elles"];
   const GROUP = { 1: "I группа", 2: "II группа", 3: "III группа" };
+  // глаголы из конспектов уроков 6–30 попадают в тренажёр «Глаголы» (открываются вместе с уроком)
+  (C.homework || []).forEach(L => (L.konspekt || []).forEach(b => {
+    if (b.t !== "conj" || !b.f || b.f.length < 6 || C.verbs.some(v => v.inf === b.inf)) return;
+    const P = ["je", "tu", "il", "nous", "vous", "ils"], forms = {};
+    b.f.slice(0, 6).forEach((x, i) => { const m = x.match(/^(je|j'|tu|ils|elles|il|elle|on|nous|vous)\s*(.+)$/i); if (m) forms[P[i]] = m[2].trim(); });
+    if (Object.keys(forms).length < 6) return;
+    const base = b.inf.replace(/^(se |s')/, "");
+    const group = /er$/.test(base) && base !== "aller" ? 1 : /ir$/.test(base) && /issons$/.test(forms.nous) ? 2 : 3;
+    C.verbs.push({ inf: b.inf, group, ru: b.ru, forms, examples: [], lw: L.n });
+  }));
   const VERB = Object.fromEntries(C.verbs.map(v => [v.inf, v]));
   const formOf = (v, p) => v.forms[p] || v.forms[{ elle: "il", elles: "ils" }[p]];
   const ruOf = (v, p) => (v.ruForms || {})[p] || "";
@@ -3245,7 +3278,13 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   const G_RU = { m: "м.р.", f: "ж.р." };
   const pairOf = n => n.pair && NOUN[n.pair];
   const pairNote = n => { const p = pairOf(n); return p ? ` Пара: <b>${indefOf(p)} ${esc(p.w)}</b> — ${esc(p.ru)} (${G_RU[p.g]}).` : n.both ? " Одинаково для м.р. и ж.р.: un / une " + esc(n.w) + "." : ""; };
-  const artNouns = () => C.nouns.filter(n => !n.both);
+  const LNOUNS = [];
+  (C.homework || []).forEach(L => (L.vocab || []).forEach(([fr, ru]) => {
+    const m = fr.match(/^(un|une) ([a-zàâçéèêëîïôûùüÿœ' -]+)$/i); if (!m || NOUN[m[2]] || /\d/.test(m[2])) return;
+    const n = { w: m[2], g: m[1] === "un" ? "m" : "f", ru, theme: "Урок " + L.n, noPl: true, lw: L.n };
+    NOUN[n.w] = n; LNOUNS.push(n);
+  }));
+  const artNouns = () => C.nouns.filter(n => !n.both).concat(LNOUNS.filter(n => n.lw <= unl()));
 
   const PREP = { f: "en", m: "au", pl: "aux", city: "à" };
   const KIND_RU = { f: "страна ж.р.", m: "страна м.р.", pl: "страна мн.ч.", city: "город" };
@@ -3604,7 +3643,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     ];
     return shuffle(pool).slice(0, 4).map(q => ({ type: "choice", kind: "Чтение", reading: text, readingRu: textRu, say: q.answer, explain: q.explain, prompt: q.prompt, options: q.options, answer: q.answer, star: q.star }));
   }
-  const allVerbKeys = () => C.verbs.flatMap(v => prons(v).map(p => `vf|${v.inf}|${p}`));
+  const allVerbKeys = () => cv().flatMap(v => prons(v).map(p => `vf|${v.inf}|${p}`));
   const allNumKeys = () => Array.from({ length: NMAX }, (_, i) => "n|" + (i + 1));
   const PARTS = { A: "Écoute · Аудирование", B: "Lecture · Чтение", C: "Grammaire · Грамматика", D: "Vocabulaire · Лексика", E: "Écriture · Письмо" };
   function one(keys, modes) { return buildSet(keys, modes, 1)[0]; }
@@ -3700,9 +3739,11 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
       return { key: "n|" + n, fr: w, say: String(n), ru: String(n), answers: nAnswers(n), label: "Число", ruPrompt: `${n}` };
     }
     if (kind === "words") {
-      const v = pick(VOCAB.filter(x => !/[?!.…]/.test(x.fr)));
+      const v = pick(VOCAB.filter(x => vOpen(x) && !/[?!.…]/.test(x.fr)));
       return { key: "w|" + v.fr, fr: v.fr, say: v.fr, ru: v.ru, answers: v.noun ? [v.fr, v.noun.w] : [v.fr], label: v.noun ? "Слово с артиклем" : "Слово", ruPrompt: v.ru };
     }
+    const lp = lessonsDone().flatMap(n => HWN[n].phrases || []);
+    if (lp.length && Math.random() < .6) { const x = pick(lp); return { key: null, fr: x.fr, say: x.fr, ru: x.ru, answers: [x.fr], label: "Фраза из урока", ruPrompt: x.ru }; }
     const k = pick(phraseKeys(tplFor(), 6)), parts = k.slice(2).split("~"), T = TPL[parts[0]], x = T && T.build(parts);
     if (!x) return dictItem("words", dir);
     return { key: k, fr: x.fr, say: x.fr, ru: x.ru, answers: [x.fr, ...(x.alts || [])], label: "Фраза", ruPrompt: x.ru };
@@ -4252,7 +4293,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     },
     wm(theme, _, modes) {
       if (pickMode(["match"], modes) === null) return null;
-      const pool = VOCAB.filter(w => !theme || w.theme === theme);
+      const pool = VOCAB.filter(w => vOpen(w) && (!theme || w.theme === theme));
       const pairs = []; const ru = new Set();
       for (const w of shuffle(pool)) { if (pairs.length >= 5) break; if (!ru.has(w.ru)) { ru.add(w.ru); pairs.push([w.fr, w.ru]); } }
       if (pairs.length < 3) return null;
@@ -4378,7 +4419,8 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   //  РАЗДЕЛЫ
   // ================================================================
   const vGroup = () => S.prefs.vg || 0;
-  const vList = () => C.verbs.filter(v => !vGroup() || v.group === vGroup());
+  const cv = () => C.verbs.filter(v => !v.lw || v.lw <= unl());
+  const vList = () => cv().filter(v => !vGroup() || v.group === vGroup());
   const vInfs = () => vList().map(v => v.inf);
   const verbKeys = () => vList().flatMap(v => prons(v).map(p => `vf|${v.inf}|${p}`));
   const sentKeys = () => vList().flatMap(v => v.examples.map((_, i) => `vs|${v.inf}|${i}`));
@@ -4386,11 +4428,12 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   const numKeys = () => { const [a, b] = numRange(); const k = []; for (let n = a; n <= b; n++) k.push("n|" + n); return k; };
   const nounKeys = () => artNouns().map(n => "a|" + n.w);
   const vTheme = () => S.prefs.vt || "";
-  const vocKeys = () => VOCAB.filter(w => !vTheme() || w.theme === vTheme()).map(w => "w|" + w.fr);
+  const vOpen = w => !w.lw || w.lw <= unl();
+  const vocKeys = () => VOCAB.filter(w => vOpen(w) && (!vTheme() || w.theme === vTheme())).map(w => "w|" + w.fr);
 
   const SECTIONS = [
     { id: "verbs", title: "Глаголы", fr: "les verbes", a: "var(--violet)", b: "var(--lime)", seed: 11,
-      mastery: () => C.verbs.flatMap(v => prons(v).map(p => `vf|${v.inf}|${p}`).concat(v.examples.map((_, i) => `vs|${v.inf}|${i}`))),
+      mastery: () => cv().flatMap(v => prons(v).map(p => `vf|${v.inf}|${p}`).concat(v.examples.map((_, i) => `vs|${v.inf}|${i}`))),
       drills: [
         { id: "v1", t: "Формы глагола", d: "Выбрать форму или окончание, найти местоимение", lvl: 1, icon: "cards",
           keys: () => [...verbKeys(), ...vList().flatMap(v => [`vm|${v.inf}`, `vt|${v.inf}`])], modes: ["conjc", "pron", "end", "match", "fr2ru", "ru2fr"] },
@@ -4407,10 +4450,10 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
         { id: "n5", t: "На слух", d: "Услышать и записать цифрами", lvl: 2, icon: "ear", keys: numKeys, modes: ["hear"] },
         { id: "n6", t: "Примеры", d: "Реши и напиши ответ буквами", lvl: 3, icon: "calc", keys: numKeys, modes: ["calc"] }
       ] },
-    { id: "articles", title: "Артикли и страны", short: "Артикли", fr: "les articles", a: "var(--coral)", b: "var(--pink)", seed: 37,
+    { id: "articles", title: "Род, артикли, страны", short: "Род и артикли", fr: "les articles", a: "var(--coral)", b: "var(--pink)", seed: 37,
       mastery: () => [...nounKeys(), ...C.places.map(p => "p|" + p.name), ...C.articles.sentences.map((_, i) => "as|" + i)],
       drills: [
-        { id: "a1", t: "Какой род?", d: "м.р. или ж.р. — и пара другого рода", lvl: 1, icon: "cards", keys: nounKeys, modes: ["gender"] },
+        { id: "a1", t: "Какой род?", d: "м.р. или ж.р. — слова из всех открытых уроков", lvl: 1, icon: "cards", keys: nounKeys, modes: ["gender"] },
         { id: "a2", t: "un · une · des", d: "Неопределённые артикли", lvl: 1, icon: "cards", keys: nounKeys, modes: ["indef"] },
         { id: "a3", t: "le · la · l' · les", d: "Определённые артикли", lvl: 2, icon: "cards", keys: nounKeys, modes: ["def"] },
         { id: "a4", t: "Страны и города", d: "à · en · au · aux", lvl: 2, icon: "globe", keys: () => C.places.map(p => "p|" + p.name), modes: ["prep"] },
@@ -4440,13 +4483,13 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
         { id: "o5", t: "Напиши сама", d: "моя машина → ma voiture", lvl: 3, icon: "pen", keys: () => oKeys(), modes: ["owr"] }
       ] },
     { id: "vocab", title: "Словарик", fr: "le vocabulaire", a: "var(--mint)", b: "var(--pink)", seed: 51,
-      mastery: () => [...VOCAB.map(w => "w|" + w.fr), ...(C.lessons.vocab || []).flatMap(l => l.exercises.map(e => "L|" + e.id))],
+      mastery: () => [...VOCAB.filter(vOpen).map(w => "w|" + w.fr), ...(C.lessons.vocab || []).flatMap(l => l.exercises.map(e => "L|" + e.id))],
       drills: [
         { id: "w1", t: "Карточки", d: "Перевод туда и обратно, пары", lvl: 1, icon: "cards", keys: () => [...vocKeys(), `wm|${vTheme()}`, `wm|${vTheme()}`, `wm|${vTheme()}`], modes: ["fr2ru", "ru2fr", "match"] },
         { id: "w2", t: "Что ты услышала?", d: "Узнать слово на слух", lvl: 2, icon: "ear", keys: vocKeys, modes: ["hear"] },
         { id: "w3", t: "Правописание", d: "Написать по-французски", lvl: 3, icon: "pen", keys: vocKeys, modes: ["write", "dict"] }
       ] },
-    { id: "phrases", title: "Перевод", fr: "les phrases", a: "var(--pink)", b: "var(--yellow)", seed: 64,
+    { id: "phrases", hide: true, title: "Перевод", fr: "les phrases", a: "var(--pink)", b: "var(--yellow)", seed: 64,
       count: { prefixes: ["t|"], goal: 50, unit: "фраз" },
       drills: [
         { id: "p1", t: "С французского", d: "Выбери правильный перевод", lvl: 1, icon: "globe", keys: () => phraseKeys(tplFor(), 60), modes: ["fr2ru"] },
@@ -4466,7 +4509,8 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
         { id: "s5", t: "Перевод · средне", d: "Фразы из всех слов, без подсказок", lvl: 2, icon: "globe", keys: () => xKeys(tplFor(), 60), modes: ["x2"] },
         { id: "s6", t: "Вопросы с русского", d: "Переведи вопрос на французский", lvl: 3, icon: "pen", keys: () => qaKeys(), modes: ["qt"] },
         { id: "s8", t: "Поменяй род", d: "Mon ami est acteur → Mon amie est actrice", lvl: 2, icon: "mix", keys: () => xKeys(GENDER_TPL, 60), modes: ["gsw"] },
-        { id: "s7", t: "Диалог целиком", d: "И вопрос, и ответ — сама", lvl: 3, icon: "mix", keys: () => qaKeys(), modes: ["qd"] }
+        { id: "s7", t: "Диалог целиком", d: "И вопрос, и ответ — сама", lvl: 3, icon: "mix", keys: () => qaKeys(), modes: ["qd"] },
+        { id: "s10", t: "Фразы из моих уроков", d: "Перевод и ответы на вопросы из пройденных уроков", lvl: 2, icon: "globe", keys: () => lessonsDone().map(n => "les|" + n), run: () => lessonMix(["write"], 12) }
       ] }
   ];
   const SEC = Object.fromEntries(SECTIONS.map(s => [s.id, s]));
@@ -4507,7 +4551,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
       if (!vGroup() || vGroup() === 3) {
         if (!vGroup()) h += `<div class="rule-sep"></div>`;
         h += `<div class="rule-h"><span class="badge">III группа</span>неправильные</div>
-          <div class="scheme">${C.verbs.filter(v => v.group === 3).map(v => `<span class="w">${esc(v.inf)}</span>`).join("")}</div>`;
+          <div class="scheme">${cv().filter(v => v.group === 3).map(v => `<span class="w">${esc(v.inf)}</span>`).join("")}</div>`;
       }
       return h + `</div>`;
     }
@@ -4608,11 +4652,12 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
         <div><h3>Цель дня: ${GOAL} ответов</h3><p>${n >= GOAL ? "Цель выполнена. Bravo !" : `Сегодня ${n}. Ещё ${GOAL - n} до цели.`}</p></div></div>
       ${errBanner()}
       ${hwCards()}
+      ${HWL.length ? knowCard() : ""}
       <button class="err-soon my-card" id="mydict"><b>Мой словарь</b> · ${myList().length ? `${myList().length} ${plural(myList().length, "слово", "слова", "слов")} — посмотреть и потренировать` : "сохраняй незнакомые слова из диалогов"}</button>
       <button class="exam-card" id="exam">${art("var(--violet)", 123, 2, 400, 130)}<span class="in"><b>Контрольная</b><span>20 заданий · 5 частей · оценка из 20, как в учебнике</span>${S.exams && S.exams[0] ? `<span class="best">последняя: ${S.exams[0].note}/20</span>` : ""}</span></button>
       <div class="row-h"><h2>Тренажёр по темам</h2></div><div class="bento">`;
     const shape = ["tall", "", "", "", ""];
-    SECTIONS.forEach((s, i) => {
+    SECTIONS.filter(s => !s.hide).forEach((s, i) => {
       const m = mastery(s);
       h += `<button class="tile ${s.wide ? "wide" : shape[i]}" data-sec="${s.id}" style="--a:${s.a}">${art(s.b, s.seed, i % 3, s.wide ? 400 : 200, shape[i] === "tall" ? 250 : 120)}
         <span class="fr-t">${s.fr}</span><span class="pcb">${m.pc}%</span><span class="lbl"><b class="${(s.short || s.title).length > 11 ? "long" : ""}">${s.short || s.title}</b></span></button>`;
@@ -4626,6 +4671,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     const cc = $app.querySelector(".lcard.cur"); if (cc) { const pr = cc.parentNode; pr.scrollLeft += cc.getBoundingClientRect().left - pr.getBoundingClientRect().left - 16; }
     $("#bigtest").onclick = runBigTest;
     $("#mydict").onclick = myDict;
+    const kn = $("#know"); if (kn) kn.onclick = knowPage;
     $("#exam").onclick = openExam;
     $("#reset").onclick = confirmReset;
     showDock("", `<div class="two"><button class="btn ghost" id="rev">${due ? `Повторение · ${due}` : "Повторение"}</button>
@@ -4650,7 +4696,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
       <div class="sheet"><h2>${s.title}</h2><div class="sub">Освоено ${m.ok} из ${m.total}${m.unit ? " " + m.unit : ""}</div><div class="meter"><i style="width:${m.pc}%"></i></div>`;
     if (id === "verbs") h += chips("vg", [[0, "Все"], [1, "I группа"], [2, "II"], [3, "III"]]);
     if (id === "numbers") h += chips("nr", [["all", `1–${NMAX}`], ["1-20", "1–20"], ["21-69", "21–59"], ["60-79", `60–${NMAX}`]]);
-    if (id === "vocab") h += chips("vt", [["", "Все темы"], ...C.themes.map(t => [t, t])]);
+    if (id === "vocab") h += chips("vt", [["", "Все темы"], ...C.themes.map(t => [t, t]), ...HWL.filter(l => l.vocab && l.n <= unl()).map(l => ["Урок " + l.n, `Урок ${l.n} · ${l.ru}`])]);
     h += ruleCard(id);
     if (id === "verbs") h += `<h3 class="h-sm">Мои глаголы</h3>` + (vList().map(v => verbDrop(v)).join("") || `<p class="muted">Пока пусто — пришли глаголы этой группы.</p>`);
     h += `<h3 class="h-sm">Тренировки</h3><div class="list">`;
@@ -4698,7 +4744,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     const s = SEC[id];
     let h = `<div class="ex-top"><button class="round" id="bk" aria-label="Назад">${ICON.back}</button><h2 style="font-size:24px">Шпаргалка · ${s.title}</h2></div>` + ruleCard(id) + `<div class="cards">`;
     if (id === "verbs") {
-      h += `<div>${C.verbs.map(v => verbDrop(v)).join("")}</div>`;
+      h += `<div>${cv().map(v => verbDrop(v)).join("")}</div>`;
     } else if (id === "numbers") {
       let g = ""; for (let n = 1; n <= NMAX; n++) g += `<button data-num="${n}">${n}</button>`;
       h += `<div class="card"><div class="numsay" id="numsay"><span class="muted">Нажми на число — услышишь, как оно звучит</span></div><div class="numgrid">${g}</div></div>`;
@@ -4752,12 +4798,12 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   }
   function runDrill(secId, did) {
     const s = SEC[secId], d = s.drills.find(x => x.id === did);
-    const set = buildSet(d.keys(), d.modes); if (!set.length) return;
+    const set = d.run ? d.run() : buildSet(d.keys(), d.modes); if (!set.length) return;
     startSession(set, { title: d.t, sec: s, drill: d.id, back: () => section(secId), again: () => runDrill(secId, did) });
   }
   function mixFrom(drills, n) {
     const per = Math.max(2, Math.ceil(n / drills.length) + 1);
-    return shuffle(drills.filter(d => d.keys().length).flatMap(d => buildSet(d.keys(), d.modes, per))).slice(0, n);
+    return shuffle(drills.filter(d => d.keys().length).flatMap(d => d.run ? d.run().slice(0, per) : buildSet(d.keys(), d.modes, per))).slice(0, n);
   }
   function runMix(secId) {
     const s = SEC[secId];
@@ -4765,7 +4811,9 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     startSession(set, { title: "Смешанный тест", sec: s, back: () => section(secId), again: () => runMix(secId) });
   }
   function runBigTest() {
-    const set = shuffle(SECTIONS.flatMap(s => mixFrom(s.drills.filter(d => d.lvl < 3), 3))).slice(0, SIZE);
+    // половина — темы, половина — то, что было в моих уроках
+    const fromL = lessonMix(["words", "gram", "write"], SIZE / 2);
+    const set = shuffle(shuffle(SECTIONS.filter(s => !s.hide).flatMap(s => mixFrom(s.drills.filter(d => d.lvl < 3 && !d.run), 2))).slice(0, SIZE - fromL.length).concat(fromL));
     startSession(set, { title: "Общий тест", back: home, again: runBigTest });
   }
   function openLesson(secId, l) {
@@ -5703,7 +5751,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   // qa:   [вопрос, ответ | [ответы], что ответить по-русски]
   const arr = x => Array.isArray(x) ? x : [x];
   HWL.forEach(L => {
-    (L.vocab || []).forEach(([fr, ru]) => { if (!WORD[fr]) WORD[fr] = { fr, ru, theme: "Урок " + L.n, lw: L.n }; });
+    (L.vocab || []).forEach(([fr, ru]) => { if (!WORD[fr]) { WORD[fr] = { fr, ru, theme: "Урок " + L.n, lw: L.n }; VOCAB.push(WORD[fr]); } });
     if (L.vocab && !L.words) L.words = L.vocab.map(v => v[0]);
   });
   const LWP = {};
@@ -6272,6 +6320,69 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     if (um) um.onclick = () => { const r2 = S.hw[n] || {}; HWSTEPS.forEach(s => { if (r2[s.id] && r2[s.id].manual) delete r2[s.id]; }); save(); lessonHub(n); };
     showDock("", nx ? `<button class="btn" id="go">${done ? "Продолжить" : "Начать"}: ${esc(nx.ru)}</button>` : `<button class="btn" id="go">Повторить урок · 12 заданий</button>`);
     $("#go").onclick = () => nx ? runHwStep(n, nx.id) : runHwMix(n);
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- материал пройденных уроков: для тренажёров и общего теста ----------
+  const lessonsDone = () => HWL.filter(l => l.n <= unl() && hwDone(l.n) > 0).map(l => l.n);
+  function lessonMix(steps, n) {
+    const ls = lessonsDone(); if (!ls.length) return [];
+    const out = [], seen = new Set();
+    for (let t = 0; out.length < n && t < 12; t++) {
+      const ex = shuffle(hwBuild(pick(ls), pick(steps))).filter(e => !["compose", "open"].includes(e.type) && !isRole(e) && !e.lines && !dlgFor(e));
+      for (const e of ex) { const k = e.type + (e.prompt || "") + (e.audio || ""); if (!seen.has(k)) { seen.add(k); out.push(e); break; } }
+    }
+    return out;
+  }
+
+  // ---------- «Мои знания»: что уже знаю и сколько до A1 ----------
+  const A1_WORDS = 700;
+  function knowStats() {
+    const it = S.items, good = k => it[k] && it[k].ok >= 1 && it[k].ok > it[k].bad;
+    const wKnown = Object.keys(it).filter(k => k.startsWith("w|") && good(k) && WORD[k.slice(2)]).map(k => WORD[k.slice(2)]);
+    const full = HWL.filter(l => hwDone(l.n) === HWSTEPS.length), part = HWL.filter(l => hwDone(l.n) && hwDone(l.n) < HWSTEPS.length);
+    const seenW = new Set(full.flatMap(l => (l.words || []).filter(w => WORD[w])));
+    const kSet = new Set(wKnown.map(w => w.fr));
+    const verbs = cv().map(v => ({ v, ok: prons(v).filter(p => good(`vf|${v.inf}|${p}`)).length, all: prons(v).length }));
+    const vKnown = verbs.filter(x => x.ok >= Math.min(4, x.all));
+    const gram = HWL.map(l => ({ l, t: String(l.topics || "").split(/\s*·\s*/).filter(Boolean), st: (hwRec(l.n).gram ? "ok" : hwDone(l.n) ? "go" : "no"), er: errList().filter(e => e.n === l.n).length }));
+    const gTot = gram.reduce((a, g) => a + g.t.length, 0), gOk = gram.filter(g => g.st === "ok").reduce((a, g) => a + g.t.length, 0);
+    const speak = HWL.filter(l => hwRec(l.n).speak && hwRec(l.n).dialog);
+    const TOT = Math.max(30, HWL.length);
+    const wordsEst = kSet.size + [...seenW].filter(w => !kSet.has(w)).length * .5;
+    const pc = Math.min(100, Math.round((full.length + part.length * .4) / TOT * 60 + Math.min(1, wordsEst / A1_WORDS) * 25 + (gTot ? gOk / gTot : 0) * 15));
+    return { wKnown, seenW, kSet, verbs, vKnown, gram, gTot, gOk, speak, full, part, TOT, pc, wordsEst: Math.round(wordsEst) };
+  }
+  function knowCard() {
+    const k = knowStats();
+    return `<button class="know-card" id="know"><span class="kc-l"><b>Мои знания</b><span>${k.kSet.size} ${plural(k.kSet.size, "слово", "слова", "слов")} · ${k.vKnown.length} ${plural(k.vKnown.length, "глагол", "глагола", "глаголов")} · ${k.speak.length} ${plural(k.speak.length, "тема", "темы", "тем")} для разговора</span></span>
+      <span class="kc-r"><b>${k.pc}%</b><span>до A1</span></span><span class="kc-bar"><i style="width:${k.pc}%"></i></span></button>`;
+  }
+  function knowPage() {
+    const k = knowStats(), num = mastery(SEC.numbers);
+    const stat = (big, lbl, sub, pc) => `<div class="kn-s"><b>${big}</b><span>${lbl}</span>${pc != null ? `<span class="kn-m"><i style="width:${Math.min(100, pc)}%"></i></span>` : ""}${sub ? `<small>${sub}</small>` : ""}</div>`;
+    let h = `<div class="hero" style="--a:var(--mint)">${art("var(--violet)", 333, 1, 400, 170)}
+        <div class="bar-top"><button class="round" id="bk" aria-label="Назад">${ICON.back}</button><h1 class="fr">Mes acquis</h1></div></div>
+      <div class="sheet"><h2>Мои знания</h2><div class="sub">Всё, что уже выучено, — в одном месте</div>
+      <div class="kn-big"><div class="kn-h"><b>До уровня A1: ${k.pc}%</b><span>${k.pc >= 100 ? "Готова к A1!" : "курс из 30 уроков = уровень A1"}</span></div><div class="kn-bar"><i style="width:${k.pc}%"></i></div>
+        <details class="kn-how"><summary>Как считается</summary><div>60% — уроки (усвоенный урок — все 7 шагов), 25% — слова (ориентир для A1 — около ${A1_WORDS} слов; слово «знаю», если ответила на него верно чаще, чем ошиблась; слова из пройденных уроков без проверки идут за половину), 15% — грамматика (темы уроков со сданным шагом «Грамматика»).</div></details></div>
+      <div class="kn-grid">
+        ${stat(k.full.length, `из ${k.TOT} уроков усвоено`, k.part.length ? `ещё ${k.part.length} в процессе` : "", k.full.length / k.TOT * 100)}
+        ${stat(k.kSet.size, plural(k.kSet.size, "слово знаю", "слова знаю", "слов знаю"), `≈ ${k.wordsEst} с пройденными уроками · цель ≈ ${A1_WORDS}`, k.wordsEst / A1_WORDS * 100)}
+        ${stat(k.vKnown.length, `из ${k.verbs.length} ${plural(k.verbs.length, "глагола", "глаголов", "глаголов")} спрягаю`, "4+ формы без ошибок", k.verbs.length ? k.vKnown.length / k.verbs.length * 100 : 0)}
+        ${stat(num.pc + "%", "чисел освоено", `1–${NMAX}`, num.pc)}
+        ${stat(k.gOk, `из ${k.gTot} тем грамматики`, "", k.gTot ? k.gOk / k.gTot * 100 : 0)}
+        ${stat(myList().length, plural(myList().length, "слово в моём словаре", "слова в моём словаре", "слов в моём словаре"), "", null)}
+      </div>
+      <h3 class="h-sm">Могу говорить</h3>${k.speak.length ? `<div class="kn-can">${k.speak.map(l => `<span>✓ ${esc(l.ru)}</span>`).join("")}</div>` : `<p class="muted">Темы появятся, когда в уроке сданы шаги «Говорю» и «Диалог».</p>`}
+      <h3 class="h-sm">Грамматика по урокам</h3><div class="kn-gr">${k.gram.filter(g => g.l.n <= unl()).map(g => `<div class="kn-gl ${g.st}"><b>${g.l.n}</b><span>${g.t.map(esc).join(" · ")}${g.er ? ` <em>ошибок: ${g.er}</em>` : ""}</span><i>${g.st === "ok" ? "✓" : g.st === "go" ? "…" : ""}</i></div>`).join("")}
+        ${unl() < k.TOT ? `<p class="muted">Ещё ${k.TOT - unl()} ${plural(k.TOT - unl(), "урок", "урока", "уроков")} впереди.</p>` : ""}</div>
+      ${k.wKnown.length ? `<details class="verb konsp"><summary><span class="fr">Слова, которые я знаю</span><span class="ru">${k.wKnown.length}</span>${ICON.chev}</summary><div class="body"><div class="kn-words">${k.wKnown.map(w => `<span><b class="fr">${esc(w.fr)}</b> — ${esc(w.ru)}</span>`).join("")}</div></div></details>` : ""}
+      ${k.vKnown.length ? `<details class="verb konsp"><summary><span class="fr">Глаголы, которые спрягаю</span><span class="ru">${k.vKnown.length}</span>${ICON.chev}</summary><div class="body"><div class="kn-words">${k.vKnown.map(x => `<span><b class="fr">${esc(x.v.inf)}</b> — ${esc(x.v.ru)}</span>`).join("")}</div></div></details>` : ""}
+      </div>`;
+    $app.innerHTML = h;
+    $("#bk").onclick = home;
+    showDock("", `<button class="btn ghost" id="bk2">На главную</button>`); $("#bk2").onclick = home;
     window.scrollTo(0, 0);
   }
   function hwCards() {
