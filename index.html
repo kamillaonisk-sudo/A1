@@ -1108,6 +1108,19 @@ textarea.field { min-height: 110px; resize: vertical; }
 .pl-chip .ru { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
 .pl-rule { font-size: 13px; color: var(--muted); line-height: 1.5; }
 .pl-rule b { color: var(--ink); }
+[hidden] { display: none !important; }
+.ai-steps { margin-top: 8px; display: grid; gap: 8px; }
+.ai-st { background: #fff; border-radius: 12px; padding: 9px 11px; display: grid; gap: 4px; white-space: normal; }
+.ai-n { font: 800 11px "Nunito", sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.ai-bg { font-size: 15px; }
+.ai-bg .lbl2 { min-width: 0; margin-right: 4px; }
+.ai-why { font-size: 14px; line-height: 1.45; margin-top: 2px; }
+.ai-next { justify-self: start; border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 7px 12px; font: 800 14px "Nunito", sans-serif; }
+.ecard { display: grid; gap: 8px; margin-top: 6px; }
+.ecard .eq { font: 600 18px "Fredoka", sans-serif; }
+.ecard .eq .ru { font: 500 14px "Nunito", sans-serif; color: var(--muted); }
+.ecard .ai-bg { font-size: 17px; }
+.ewhy2 { font-size: 15px; line-height: 1.5; background: var(--bg2, #fff7ea); border-radius: 12px; padding: 9px 11px; }
 .ai-e { background: #fff; border-radius: 10px; padding: 7px 10px; margin-top: 6px; }
 .ai-e summary { cursor: pointer; font-size: 15px; list-style: none; }
 .ai-e summary::-webkit-details-marker { display: none; }
@@ -2823,7 +2836,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
 <script>
 (() => {
   const C = window.COURSE;
-  const VERSION = "22 · 19.12";
+  const VERSION = "23 · 19.12";
   const $app = document.getElementById("app");
   const $dock = document.getElementById("dock");
   const $dockIn = document.getElementById("dockIn");
@@ -3854,11 +3867,25 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     "Объясни правило, а не только ответ. Если её вариант тоже допустим во французском — честно скажи об этом. Если не уверен — так и скажи, не выдумывай. " +
     "Пиши обычным текстом, без заголовков и таблиц; можно выделять **жирным** ключевые слова.";
   const fmt = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
-  // строки «было → стало — почему» превращаются в ошибки, которые раскрываются по нажатию
-  const fmtChecked = t => String(t).split("\n").map(line => {
-    const m = line.replace(/\*\*/g, "").match(/^\s*(?:[-•*]|\d+[.)])?\s*«?(.+?)»?\s*→\s*«?(.+?)»?\s+[—–-]\s+(.+)$/);
-    return m ? `<details class="ai-e"><summary><span class="bad-w">${esc(m[1])}</span> → <b class="fr">${esc(m[2])}</b></summary><div>${fmt(m[3])}</div></details>` : fmt(line);
-  }).join("\n");
+  // ошибки — по одной: «тут ошиблась → как надо — почему», кнопка «Следующая ошибка»
+  const errSteps = errs => !errs.length ? "" : `<div class="ai-steps">${errs.map((e, k) => `<div class="ai-st"${k ? " hidden" : ""}>
+      <div class="ai-n">Ошибка ${k + 1} из ${errs.length}</div><div class="ai-bg"><span class="lbl2">Было:</span> <span class="bad-w">${e.bad}</span></div>
+      <div class="ai-bg"><span class="lbl2">Надо:</span> <b class="fr">${e.good}</b></div>${e.why ? `<div class="ai-why">${e.why}</div>` : ""}</div>`).join("")}
+    ${errs.length > 1 ? `<button type="button" class="ai-next">Следующая ошибка → (2 из ${errs.length})</button>` : ""}</div>`.replace(/\n\s*/g, "");
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest(".ai-next"); if (!b) return;
+    const st = [...b.parentNode.querySelectorAll(":scope > .ai-st")], i = st.findIndex(x => !x.hidden);
+    st.forEach((x, k) => x.hidden = k !== i + 1); if (i + 2 >= st.length) b.remove(); else b.textContent = `Следующая ошибка → (${i + 3} из ${st.length})`;
+  });
+  // строки «было → стало — почему» превращаются в ошибки по очереди
+  const fmtChecked = t => {
+    const errs = [], out = [];
+    String(t).split("\n").forEach(line => {
+      const m = line.replace(/\*\*/g, "").match(/^\s*(?:[-•*]|\d+[.)])?\s*«?(.+?)»?\s*→\s*«?(.+?)»?\s+[—–-]\s+(.+)$/);
+      if (m) { if (!errs.length) out.push("\u0000"); errs.push({ bad: esc(m[1]), good: esc(m[2]), why: fmt(m[3]) }); } else out.push(fmt(line));
+    });
+    return out.join("\n").replace("\u0000", errSteps(errs)).replace(/^(?:\s*\d\)\s*Ошибки[^\n]*\n)/m, "");
+  };
   async function setupAsk(res, corr, reading) {
     const claudeRT = window.claude;
     const sample = claudeRT && claudeRT.use ? await claudeRT.use("sample").catch(() => null) : null;
@@ -4879,8 +4906,20 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     const box = $("#ai"); if (!box) return;
     const token = {}; box._t = token;
     const alive = () => { const b = $("#ai"); return b && b._t === token; };
+    // пока Claude думает — без «Не совсем» и без сверки с учебником: оцениваем саму фразу
+    const pend = () => { const d = $("#dock"), hh = $("#fbh"); if (!d || !hh || box._orig) return; box._orig = { cls: d.className, h: hh.innerHTML };
+      d.className = "dock fb"; hh.innerHTML = "Проверяю твою фразу…"; document.querySelectorAll("#dock .diff").forEach(x => x.hidden = true); };
+    const unpend = keep => { const d = $("#dock"), hh = $("#fbh"), o = box._orig; if (!d || !hh || !o) return; d.className = o.cls; hh.innerHTML = o.h;
+      if (keep) { // Claude уже объяснил — вариант учебника только по нажатию
+        const bk = [...document.querySelectorAll("#dock .diff")].filter(x => /Ты:|Услышала:/.test(x.textContent)).map(x => { const r = [...x.querySelectorAll(":scope > div")].find(y => /Верно:/.test(y.textContent)); return r ? r.querySelector(".fr").textContent : ""; }).filter(Boolean);
+        if (bk.length) box.insertAdjacentHTML("afterend", `<details class="ai-e"><summary>Как в учебнике</summary><div class="fr">${bk.map(esc).join("<br>")}</div></details>`);
+        return;
+      }
+      document.querySelectorAll("#dock .diff").forEach(x => { x.hidden = false; if (/Ты:|Услышала:/.test(x.textContent)) x.querySelectorAll(".lbl2").forEach(l => { if (l.textContent === "Верно:") l.textContent = "В учебнике:"; }); }); };
+    if (_sm) pend();
     claudeSample().then(async sample => {
       if (!sample || !alive()) return;
+      pend();
       box.hidden = false; box.innerHTML = `<div class="ai-wait">Claude смотрит, можно ли так сказать…</div>`;
       const wrong = items.map((it, i) => ({ ...it, i })).filter(it => it.wrong);
       const prompt = ex.facts ? "Ты — внимательный преподаватель французского. Ученица (уровень A1, родной язык русский, о себе говорит в женском роде) отвечает на вопрос по картинке: " + ex.scene + "\n" +
@@ -4891,7 +4930,8 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
         wrong.map(it => `#${it.i}\nПримеры верных ответов: ${it.book.join(" | ")}\nЕё ответ: ${it.mine}${it.voice ? "\n(ответ надиктован голосом: распознавание не ставит знаков и может путать созвучные слова и значки над буквами — за это не снижай)" : ""}`).join("\n\n") +
         "\n\nОтветь ТОЛЬКО JSON-массивом, по объекту на каждый #: [{\"i\": номер, \"ok\": true/false, \"say\": \"одна короткая фраза по-русски\", \"errors\": [{\"bad\": \"фрагмент из её ответа\", \"good\": \"как правильно\", \"why\": \"объяснение по-русски, 1–3 простых предложения, с правилом или с тем, что на картинке\"}], \"fixed\": \"верная фраза по картинке, как можно ближе к её (если ok=false)\"}]. ok=true — только если фраза верная по-французски И правдива по картинке."
         : "Ты — внимательный преподаватель французского. Ученица (уровень A1, родной язык русский, о себе говорит в женском роде) выполняет задание «" + (ex.kind || "") + "»" + (ex.prompt ? " — «" + ex.prompt + "»" : "") + ".\n" +
-        "Её ответы не совпали с ответом учебника. Для каждого реши: правильно ли и естественно ли так сказать по-французски с тем же смыслом в этой ситуации — не обязательно как в учебнике. Синонимы, другой порядок слов, on вместо nous, другой глагол с тем же смыслом — это нормально. " +
+        "Её ответы не совпали с ответом учебника. Оценивай САМУ её фразу, а не сходство с учебником: правильно ли и естественно ли так сказать по-французски с тем же смыслом в этой ситуации. Ответ учебника — лишь один из вариантов. " +
+        "Синонимы, другой порядок слов (combien ça fait = ça fait combien, c'est combien), on вместо nous, другой глагол или другое вежливое выражение с тем же смыслом, лишнее или пропущенное «bon», «alors», «s'il vous plaît» — это нормально, ok=true. " +
         "Не придирайся к заглавным буквам, пробелам и знакам препинания. Если ошибка только в значке над буквой — это ошибка, но назови её прямо.\n\n" +
         wrong.map(it => `#${it.i}\nЗадание: ${it.task}${it.ctx ? "\nКонтекст: " + it.ctx : ""}\nОтвет учебника: ${it.book.join(" | ")}\nЕё ответ: ${it.mine}${it.voice ? "\n(ответ надиктован голосом: распознавание не ставит знаков и может путать созвучные слова и значки над буквами — за это не снижай, оценивай саму фразу)" : ""}`).join("\n\n") +
         "\n\nОтветь ТОЛЬКО JSON-массивом, по объекту на каждый #: [{\"i\": номер, \"ok\": true/false, \"say\": \"одна короткая фраза по-русски: так можно / почему нельзя\", \"errors\": [{\"bad\": \"фрагмент из её ответа\", \"good\": \"как правильно\", \"why\": \"объяснение по-русски, 1–3 простых предложения, с правилом\"}], \"fixed\": \"её фраза с исправлениями (если ok=false)\"}]. ok=true — только если фраза верная и передаёт тот же смысл.";
@@ -4899,7 +4939,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
       try {
         const { text } = await sample([{ role: "user", content: prompt }], { cache: false });
         arr = JSON.parse((text.match(/\[[\s\S]*\]/) || ["[]"])[0]);
-      } catch (e) { if (alive()) box.innerHTML = `<div class="ai-wait">Claude сейчас не ответил. Если уверена в своём варианте — «Мой вариант верный».</div>`; return; }
+      } catch (e) { if (alive()) { unpend(); box.innerHTML = `<div class="ai-wait">Claude сейчас не ответил. Если уверена в своём варианте — «Мой вариант верный».</div>`; } return; }
       if (!alive()) return;
       const res = wrong.map(it => ({ it, a: arr.find(x => x && +x.i === it.i) || {} }));
       const allOk = res.length && res.every(r => r.a.ok === true);
@@ -4907,10 +4947,10 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
         const head = items.length > 1 ? `<div class="ai-q">${esc(it.mine)}</div>` : "";
         if (a.ok) return `<div class="ai-r ok">${head}<b>✓ Так тоже можно.</b> ${esc(a.say || "")}</div>`;
         const errs = (a.errors || []).filter(e => e && (e.bad || e.good));
-        return `<div class="ai-r">${head}<b>${esc(a.say || "Так сказать нельзя.")}</b>${errs.length ? `<div class="ai-tip">Нажми на ошибку — объясню:</div>` : ""}
-          ${errs.map(e => `<details class="ai-e"><summary><span class="bad-w">${esc(e.bad || "—")}</span> → <b class="fr">${esc(e.good || "")}</b></summary><div>${esc(e.why || "")}</div></details>`).join("")}
+        return `<div class="ai-r">${head}<b>${esc(a.say || "Так сказать нельзя.")}</b>${errSteps(errs.map(e => ({ bad: esc(e.bad || "—"), good: esc(e.good || ""), why: esc(e.why || "") })))}
           ${a.fixed ? `<div class="ai-fix">Исправлено: <b class="fr">${esc(a.fixed)}</b></div>` : ""}</div>`;
       }).join("");
+      if (!allOk) unpend(true);
       if (onDone) onDone(allOk);
       if (allOk && onOk) onOk();
       else if (allOk) {
@@ -5485,8 +5525,8 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   }
   const sayNeed = t => { const n = sayWords(t).length; return n <= 3 ? 1 : n <= 6 ? .8 : .75; };
   const bubble = b => `<div class="bub">${sayBtn(b.fr)}<div>${b.who ? `<div class="who">${esc(b.who)}</div>` : ""}<div class="fr">${esc(b.fr)}</div>${b.ru ? `<div class="ru">${esc(b.ru)}</div>` : ""}</div></div>`;
-  let _sample;
-  const claudeSample = () => _sample || (_sample = (async () => { const rt = window.claude; return rt && rt.use ? await rt.use("sample").catch(() => null) : null; })());
+  let _sample, _sm = null;
+  const claudeSample = () => _sample || (_sample = (async () => { const rt = window.claude; const sm = rt && rt.use ? await rt.use("sample").catch(() => null) : null; _sm = sm; return sm; })());
   const hwRules = () => "Ты — внимательный и добрый преподаватель французского. Ученица говорит по-русски, уровень A1. Пройденные темы: приветствия, être, s'appeler, национальности, habiter, à / en / au / aux, " +
     "профессии, артикли, aller, как дела, avoir, числа до 79, притяжательные (mon / ma / mes), вопросы (quel, où, comment, qui), parler, préférer, aimer, предлоги места, il y a" +
     HWL.filter(l => l.n > 5 && l.n <= unl()).map(l => "; " + l.topics).join("") + ". Не требуй того, что ещё не пройдено. Она сделала домашнее задание — мини-текст.\n" +
@@ -5837,36 +5877,70 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     const g = {}; items.forEach(e => { (g[e.cat] = g[e.cat] || []).push(e); });
     return Object.entries(g).map(([cat, list]) => ({ cat, list, w: list.reduce((s, e) => s + e.c, 0) })).sort((a, b) => b.w - a.w);
   }
-  function errSet(items, max = 15) {
+  // какие ошибки берём: по одной из каждого правила по кругу, частые правила — первыми
+  function errPick(items, max = 15) {
     const gs = errGroups(items).map(g => shuffle(g.list)), out = [];
-    // чередуем правила: по одному из каждой группы по кругу
     for (let i = 0; out.length < max && gs.some(g => g.length); i++) { const g = gs[i % gs.length]; if (g.length) out.push(g.shift()); }
-    return shuffle(out).map(e => ({ ...JSON.parse(JSON.stringify(e.ex)), _eid: e.id }));
+    return out;
   }
+  function errSet(items, max = 15) {
+    return shuffle(errPick(items, max)).map(e => ({ ...JSON.parse(JSON.stringify(e.ex)), _eid: e.id }));
+  }
+  // разбор перед тренировкой: по одной ошибке — что написала, как надо и почему (объясняет Claude)
   function errIntro(todayToo) {
     const items = todayToo ? errList() : errOld(); if (!items.length) return home();
-    const gs = errGroups(items), set = Math.min(15, items.length);
-    const exLine2 = e => {
-      const ex = e.ex, q = ex.prompt || ex.audio || "", ru = ex.ru && ex.ru !== q ? ex.ru : ex.sayRu && ex.sayRu !== q ? ex.sayRu : "";
-      return `<div class="eitem">${q ? `<div class="eq">${esc(q)}${ru ? `<span class="ru"> · ${esc(ru)}</span>` : ""}</div>` : ""}
-        <div class="ega">${e.given ? `<span class="bad-w">${esc(e.given)}</span> → ` : ""}<b class="fr">${esc(e.right)}</b>${e.c > 1 ? `<span class="ecnt">×${e.c}</span>` : ""}</div>
-        ${ex.explain ? `<div class="ewhy">${ex.explain}</div>` : ""}</div>`;
+    const gs = errGroups(items), set = Math.min(15, items.length), pickL = errPick(items, set);
+    let k = 0, aiBusy = false;
+    const qOf = e => { const ex = e.ex; return ex.prompt || ex.audio || ""; };
+    const ruOf = e => { const ex = e.ex, q = qOf(e); return ex.ru && ex.ru !== q ? ex.ru : ex.sayRu && ex.sayRu !== q ? ex.sayRu : ""; };
+    const draw = () => {
+      if (k >= pickL.length) return go();
+      const e = pickL[k], c = ERRC[e.cat] || ERRC.phrase, a = e.ai, q = qOf(e), ru = ruOf(e);
+      let why;
+      if (a && a.ok) why = `<div class="ai-r ok"><b>✓ На самом деле так тоже можно.</b> ${esc(a.why || "")}<div class="muted">Убрала из списка ошибок.</div></div>`;
+      else if (a && a.why) why = `<div class="ewhy2">${esc(a.why).replace(/\s+(?=\d\)\s)/g, "<br>")}</div>`;
+      else if (aiBusy) why = `<div class="ai-wait">Claude готовит объяснение именно этой ошибки…</div>${e.ex.explain ? `<div class="ewhy2">${e.ex.explain}</div>` : ""}`;
+      else why = `<div class="ewhy2">${e.ex.explain || c.ru}</div>`;
+      $app.innerHTML = `<div class="ex-top"><button class="round" id="bk" aria-label="Назад">${ICON.back}</button><div class="prog"><i style="width:${k / pickL.length * 100}%"></i></div><span class="count">${k + 1}/${pickL.length}</span></div>
+        <span class="kind" style="--a:var(--coral)">Разбор · ${esc(c.t)}</span>
+        <div class="card ecard">${q ? `<div class="eq">${esc(q)}${ru ? `<span class="ru"> · ${esc(ru)}</span>` : ""}</div>` : ""}
+          ${e.given ? `<div class="ai-bg"><span class="lbl2">Ты:</span> <span class="${a && a.ok ? "" : "bad-w"}">${esc(e.given)}</span></div>` : ""}
+          <div class="ai-bg"><span class="lbl2">${a && a.ok ? "Ещё вариант:" : "Надо:"}</span> <b class="fr">${esc(a && a.good && !a.ok ? a.good : e.right)}</b> ${sayBtn(a && a.good && !a.ok ? a.good : e.right)}${e.c > 1 ? `<span class="ecnt">×${e.c}</span>` : ""}</div>
+          <div class="sublbl">Почему</div>${why}
+          <details class="ai-e"><summary>Правило: ${esc(c.t)}</summary><div>${c.ru}</div></details></div>
+        <button class="linkbtn" id="skip">Пропустить разбор — сразу к тренировке</button>`;
+      $("#bk").onclick = () => { if (k) { k--; draw(); } else home(); };
+      $("#skip").onclick = go;
+      showDock("", `<button class="btn" id="nx">${k + 1 < pickL.length ? `Понятно — следующая (${k + 2} из ${pickL.length})` : `Понятно — к тренировке`}<span class="kbd">Enter</span></button>`);
+      $("#nx").onclick = () => { k++; draw(); };
+      window.scrollTo(0, 0);
     };
-    let h = `<div class="hero" style="--a:var(--coral)">${art("var(--yellow)", 211, 1, 400, 170)}
-        <div class="bar-top"><button class="round" id="bk" aria-label="Назад">${ICON.back}</button><h1 class="fr">Les erreurs</h1></div></div>
-      <div class="sheet"><h2>Работа над ошибками</h2><div class="sub">${items.length} ${plural(items.length, "ошибка", "ошибки", "ошибок")} · ${gs.length} ${plural(gs.length, "правило", "правила", "правил")} · тренировка ≈ ${Math.max(2, Math.round(set * 25 / 60))} мин</div>
-      <p class="muted hw-how">Сначала разберём, почему так. Самые частые ошибки — сверху. Потом тренировка: все правила вперемешку. Верно с первого раза — ошибка уходит из списка.</p>`;
-    gs.forEach((g, i) => {
-      const c = ERRC[g.cat] || ERRC.phrase;
-      h += `<details class="verb konsp err-g"${i < 3 ? " open" : ""}><summary><span class="fr">${esc(c.t)}</span><span class="ru">${g.list.length} ${plural(g.list.length, "ошибка", "ошибки", "ошибок")}${i === 0 && gs.length > 1 ? " · чаще всего" : ""}</span>${ICON.chev}</summary>
-        <div class="body"><div class="note">${c.ru}</div><div class="sublbl">Твои ошибки</div>${g.list.slice(0, 4).map(exLine2).join("")}${g.list.length > 4 ? `<p class="muted">…и ещё ${g.list.length - 4}</p>` : ""}</div></details>`;
+    const go = () => {
+      const left = pickL.filter(e => !(e.ai && e.ai.ok));
+      if (!left.length) { home(); return; }
+      startSession(errSet(left, left.length), { title: "Работа над ошибками", errs: { all: !!todayToo, fixed: 0 }, sec: { a: "var(--coral)", b: "var(--yellow)", seed: 211 }, back: home, again: () => errIntro(todayToo) });
+    };
+    // объяснения от Claude — одним запросом на все ошибки разбора, запоминаются
+    const need = pickL.filter(e => !e.ai && e.given);
+    if (need.length) claudeSample().then(async sample => {
+      if (!sample) return;
+      aiBusy = true; draw();
+      const prompt = "Ты — внимательный и добрый преподаватель французского. Ученица (A1, родной язык русский, о себе говорит в женском роде) разбирает свои ошибки. " +
+        "Для каждого задания сначала честно реши: может, её ответ на самом деле тоже правильный и естественный по-французски с тем же смыслом (другой порядок слов, синоним, combien ça fait = ça fait combien и т.п.) — тогда ok=true. " +
+        "Если ошибка есть — объясни именно её: что она написала не так, как надо и почему, с правилом, 1–3 простых предложения по-русски. Если в ответе несколько ошибок — перечисли их по очереди в why: «1) … 2) …». " +
+        "Не придирайся к заглавным буквам и пунктуации; если ответ надиктован голосом, не снижай за значки над буквами.\n\n" +
+        need.map((e, i) => `#${i}\nЗадание: ${(e.ex.kind || "") + (e.ex.ask ? " — " + e.ex.ask : "")}${qOf(e) ? "\nВопрос: " + qOf(e) : ""}${ruOf(e) ? "\nПеревод: " + ruOf(e) : ""}\nОтвет учебника: ${e.right}\nЕё ответ: ${e.given}`).join("\n\n") +
+        "\n\nОтветь ТОЛЬКО JSON-массивом: [{\"i\": номер, \"ok\": true/false, \"good\": \"верный вариант, как можно ближе к её ответу\", \"why\": \"объяснение по-русски\"}]";
+      try {
+        const { text } = await sample([{ role: "user", content: prompt }], { cache: false });
+        const arr = JSON.parse((text.match(/\[[\s\S]*\]/) || ["[]"])[0]);
+        need.forEach((e, i) => { const a = arr.find(x => x && +x.i === i); if (a) e.ai = { ok: a.ok === true, good: String(a.good || ""), why: String(a.why || "") }; });
+        const L = errList(); pickL.forEach(e => { if (e.ai && e.ai.ok) { const x = L.indexOf(e); if (x >= 0) L.splice(x, 1); } });
+        save();
+      } catch (er) {}
+      aiBusy = false; if (document.querySelector(".ecard")) draw();
     });
-    h += `</div>`;
-    $app.innerHTML = h;
-    $("#bk").onclick = home;
-    showDock("", `<button class="btn" id="go">Всё понятно — к тренировке · ${set}</button>`);
-    $("#go").onclick = () => startSession(errSet(items, set), { title: "Работа над ошибками", errs: { all: !!todayToo, fixed: 0 }, sec: { a: "var(--coral)", b: "var(--yellow)", seed: 211 }, back: home, again: () => errIntro(todayToo) });
-    window.scrollTo(0, 0);
+    if (!need.length || !_sm) draw();
   }
   function errGraded(ex, ok, retry) {
     const L = errList(), i = L.findIndex(e => e.id === ex._eid); if (i < 0) return;
