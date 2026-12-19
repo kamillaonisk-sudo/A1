@@ -1098,6 +1098,16 @@ textarea.field { min-height: 110px; resize: vertical; }
 .ai-r.ok b { color: #128a45; }
 .ai-q { font-size: 13px; color: var(--muted); }
 .ai-tip { font-size: 12px; color: var(--muted); margin: 6px 0 2px; }
+.pic.plan { max-width: 380px; padding: 8px; }
+.pl-l { display: none; font: 700 11px "Nunito", sans-serif; fill: #17171c; }
+.pic.lbl .pl-l { display: inline; }
+.pl-help { margin-top: 12px; background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 10px 12px; }
+.pl-help .sublbl { margin-top: 4px; }
+.pl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.pl-chip { border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 6px 10px; font: 700 15px "Nunito", sans-serif; text-align: left; line-height: 1.15; }
+.pl-chip .ru { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
+.pl-rule { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.pl-rule b { color: var(--ink); }
 .ai-e { background: #fff; border-radius: 10px; padding: 7px 10px; margin-top: 6px; }
 .ai-e summary { cursor: pointer; font-size: 15px; list-style: none; }
 .ai-e summary::-webkit-details-marker { display: none; }
@@ -2813,7 +2823,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
 <script>
 (() => {
   const C = window.COURSE;
-  const VERSION = "21 · 18.12";
+  const VERSION = "22 · 19.12";
   const $app = document.getElementById("app");
   const $dock = document.getElementById("dock");
   const $dockIn = document.getElementById("dockIn");
@@ -2822,6 +2832,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   new MutationObserver(() => { $app.classList.remove("enter"); void $app.offsetWidth; $app.classList.add("enter"); }).observe($app, { childList: true });
 
   const ICON = {
+    house: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 9.5V21h14V9.5M12 21v-6M5 15h14"/></svg>',
     fire: '<svg viewBox="0 0 24 24" fill="#ff6d57"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z"/></svg>',
     star: '<svg viewBox="0 0 24 24" fill="#ffc52a" stroke="#17171c" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2.5l2.8 6 6.6.7-5 4.5 1.4 6.5L12 17l-5.8 3.2 1.4-6.5-5-4.5 6.6-.7z"/></svg>',
     speak: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
@@ -4770,7 +4781,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     if (dlg) h += dlgPlayerHTML(dlg);
     else if (ex.audio) h += `<div class="listen"><button class="play" data-say="${esc(ex.audio)}">${ICON.speak}Слушать</button>
       <button class="play slow" data-say="${esc(ex.audio)}" data-slow="1" aria-label="Медленно">Медленно</button></div>`;
-    if (ex.pic) h += `<div class="pic">${ex.pic}</div>`;
+    if (ex.pic) h += `<div class="pic${ex.type === "plan" ? " plan" : ""}">${ex.pic}</div>`;
     if (ex.reading) h += `<div class="reading">${sayBtn(ex.reading)}${esc(ex.reading)}</div>`;
     if (ex.prompt) h += `<div class="qwrap"><div class="q ${ruQ ? "ru" : ""}">${esc(ex.prompt)}</div>${ex.ru && !ruQ && !ex.noRu ? `<div class="q-ru">${esc(ex.ru)}</div>` : ""}</div>`;
     h += `<div id="work"></div>`;
@@ -4833,6 +4844,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     const pct = R.total ? R.firstOk / R.total : 1;
     if (R.lesson) { const p = S.lessons[R.lesson.id]; S.lessons[R.lesson.id] = { best: Math.max(pct, p ? p.best : 0) }; }
     if (R.drill) S.best[R.drill] = Math.max(pct, S.best[R.drill] || 0);
+    if (R.plan) S.best["plan" + R.plan] = Math.max(pct, S.best["plan" + R.plan] || 0);
     if (R.genD) R.genD.best = Math.max(pct, R.genD.best || 0);
     if (R.hw) { const L = S.hw[R.hw.n] = S.hw[R.hw.n] || {}, p = L[R.hw.step]; L[R.hw.step] = { best: Math.max(pct, p ? p.best || 0 : 0), d: dayStr() }; }
     S.xp += 20; R.xp += 20; save();
@@ -4863,7 +4875,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
   // ---------- Claude: «а так можно сказать?» ----------
   // когда ответ не совпал с учебником: Claude решает, правильно ли и естественно ли так сказать, и объясняет ошибки
   const aiFits = ex => !ex.audio && !ex.digits && ex.answers && wordsOf(ex.answers[0]).length >= 3;
-  function aiJudge(ex, items, hinted, onOk) {
+  function aiJudge(ex, items, hinted, onOk, onDone) {
     const box = $("#ai"); if (!box) return;
     const token = {}; box._t = token;
     const alive = () => { const b = $("#ai"); return b && b._t === token; };
@@ -4871,7 +4883,14 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
       if (!sample || !alive()) return;
       box.hidden = false; box.innerHTML = `<div class="ai-wait">Claude смотрит, можно ли так сказать…</div>`;
       const wrong = items.map((it, i) => ({ ...it, i })).filter(it => it.wrong);
-      const prompt = "Ты — внимательный преподаватель французского. Ученица (уровень A1, родной язык русский, о себе говорит в женском роде) выполняет задание «" + (ex.kind || "") + "»" + (ex.prompt ? " — «" + ex.prompt + "»" : "") + ".\n" +
+      const prompt = ex.facts ? "Ты — внимательный преподаватель французского. Ученица (уровень A1, родной язык русский, о себе говорит в женском роде) отвечает на вопрос по картинке: " + ex.scene + "\n" +
+        "Что ПРАВДА на картинке (полный список фактов, других комнат и связей нет):\n" + ex.facts.join("\n") + "\n\nВопрос: «" + ex.prompt + "».\n" +
+        "Для каждого её ответа реши две вещи: 1) правильно ли это по-французски (артикли, de + le = du, de + les = des, est / sont, se trouve, порядок слов); 2) правда ли это по картинке и отвечает ли на вопрос. " +
+        "Любая верная конструкция подходит (est, se trouve, il y a, à côté de, près de, au fond, en entrant…), не обязательно как в примерах. Короткий ответ без полной фразы допустим, но в say посоветуй полную фразу. " +
+        "Если фраза правильная по-французски, но не соответствует картинке — ok=false, в say скажи, как на самом деле. Не придирайся к заглавным буквам и знакам препинания.\n\n" +
+        wrong.map(it => `#${it.i}\nПримеры верных ответов: ${it.book.join(" | ")}\nЕё ответ: ${it.mine}${it.voice ? "\n(ответ надиктован голосом: распознавание не ставит знаков и может путать созвучные слова и значки над буквами — за это не снижай)" : ""}`).join("\n\n") +
+        "\n\nОтветь ТОЛЬКО JSON-массивом, по объекту на каждый #: [{\"i\": номер, \"ok\": true/false, \"say\": \"одна короткая фраза по-русски\", \"errors\": [{\"bad\": \"фрагмент из её ответа\", \"good\": \"как правильно\", \"why\": \"объяснение по-русски, 1–3 простых предложения, с правилом или с тем, что на картинке\"}], \"fixed\": \"верная фраза по картинке, как можно ближе к её (если ok=false)\"}]. ok=true — только если фраза верная по-французски И правдива по картинке."
+        : "Ты — внимательный преподаватель французского. Ученица (уровень A1, родной язык русский, о себе говорит в женском роде) выполняет задание «" + (ex.kind || "") + "»" + (ex.prompt ? " — «" + ex.prompt + "»" : "") + ".\n" +
         "Её ответы не совпали с ответом учебника. Для каждого реши: правильно ли и естественно ли так сказать по-французски с тем же смыслом в этой ситуации — не обязательно как в учебнике. Синонимы, другой порядок слов, on вместо nous, другой глагол с тем же смыслом — это нормально. " +
         "Не придирайся к заглавным буквам, пробелам и знакам препинания. Если ошибка только в значке над буквой — это ошибка, но назови её прямо.\n\n" +
         wrong.map(it => `#${it.i}\nЗадание: ${it.task}${it.ctx ? "\nКонтекст: " + it.ctx : ""}\nОтвет учебника: ${it.book.join(" | ")}\nЕё ответ: ${it.mine}${it.voice ? "\n(ответ надиктован голосом: распознавание не ставит знаков и может путать созвучные слова и значки над буквами — за это не снижай, оценивай саму фразу)" : ""}`).join("\n\n") +
@@ -4892,6 +4911,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
           ${errs.map(e => `<details class="ai-e"><summary><span class="bad-w">${esc(e.bad || "—")}</span> → <b class="fr">${esc(e.good || "")}</b></summary><div>${esc(e.why || "")}</div></details>`).join("")}
           ${a.fixed ? `<div class="ai-fix">Исправлено: <b class="fr">${esc(a.fixed)}</b></div>` : ""}</div>`;
       }).join("");
+      if (onDone) onDone(allOk);
       if (allOk && onOk) onOk();
       else if (allOk) {
         const d = $("#dock"); if (d) d.className = "dock fb ok";
@@ -5261,6 +5281,100 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
           err => { cm.classList.remove("on"); cm.remove(); tip.remove(); res.insertAdjacentHTML("afterbegin", `<p class="muted">${esc(err)} Пиши текстом.</p>`); }, { long: true });
 
       };
+    },
+
+    plan(ex, w) {
+      const long = ex.mode === "all", voice = SRC && !srOff;
+      let hinted = false, sample = null, lastAlts = null;
+      w.innerHTML = `${long ? `<textarea class="field ctext" id="pin" spellcheck="false" placeholder="${voice ? "Нажми «Сказать» или пиши" : "Пиши по-французски"}"></textarea>`
+          : `<input class="field" id="pin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${voice ? "Скажи или напиши фразу" : "Напиши фразу по-французски"}">`}
+        <div class="tools">${["é", "è", "ê", "à", "ç", "'"].map(c => `<button data-c="${c}" type="button">${c}</button>`).join("")}${voice ? `<button class="hint" type="button" id="pmic">${ICON.mic}Сказать</button>` : ""}<button class="hint" type="button" id="phint">Подсказка</button></div>
+        <div class="pl-help" id="phelp" hidden></div><div id="pres"></div>`;
+      const inp = w.querySelector("#pin"), res = w.querySelector("#pres"), help = w.querySelector("#phelp"), picEl = $(".pic");
+      const exHTML = list => list.slice(0, 3).map(s => `<div class="fb-ans">${sayBtn(s)}<div class="fr">${esc(s)}</div></div>`).join("");
+      const ins = t => {
+        const p = inp.selectionStart ?? inp.value.length, pre = inp.value.slice(0, p), add = (pre && !/\s$/.test(pre) ? " " : "") + t + (/[…'’]$/.test(t) ? "" : " ");
+        inp.value = pre + add + inp.value.slice(inp.selectionEnd ?? p); inp.focus(); const q = p + add.length; inp.setSelectionRange(q, q); sync();
+      };
+      w.querySelector("#phint").onclick = e => {
+        const on = help.hidden; help.hidden = !on; e.currentTarget.classList.toggle("on", on); if (picEl) picEl.classList.toggle("lbl", on);
+        if (on && !hinted) {
+          hinted = true;
+          help.innerHTML = `<div class="sublbl">Комнаты</div><div class="pl-chips">${ex.help.rooms.map(([fr, ru]) => `<button type="button" class="pl-chip" data-t="${esc(fr)}"><span class="fr">${esc(fr)}</span><span class="ru">${esc(ru)}</span></button>`).join("")}</div>
+            <div class="sublbl">Конструкции</div><div class="pl-chips">${ex.help.cons.map(c => `<button type="button" class="pl-chip" data-t="${esc(c.replace(" … et …", ""))}"><span class="fr">${esc(c)}</span></button>`).join("")}</div>
+            <div class="pl-rule">de + le = <b>du</b> · de + la = <b>de la</b> · de + l' = <b>de l'</b> · de + les = <b>des</b><br>${ex.help.cons.includes("au premier étage") ? "наш 1-й этаж = <b>rez-de-chaussée</b>, 2-й = <b>premier étage</b>" : "les toilettes — во множественном: les toilettes <b>sont</b>…"}</div>`;
+          help.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { speak(b.dataset.t.replace(/…/g, "")); ins(b.dataset.t); });
+        }
+      };
+      const doneDock = (title, cls) => {
+        showDock("fb " + (cls || ""), `${title ? `<div class="fb-h">${title}</div>` : ""}<button class="btn" id="nx">Дальше<span class="kbd">Enter</span></button>`);
+        $("#nx").onclick = () => { grade(true, null, null, hinted, true); next(); };
+      };
+      const checkOne = async () => {
+        const v = inp.value.trim(); R.given = v;
+        const cands = [v].concat(lastAlts || []);
+        const hit = ex.answers.find(a => cands.some(c => norm(c) === norm(a))), near = !hit && ex.answers.find(a => cands.some(c => bare(c) === bare(a)));
+        if (hit || near) { ex.say = hit || near; return grade(true, null, near && !lastAlts ? "Проверь значки над буквами." : null, hinted); }
+        enterLock = Date.now() + 400;
+        if (!sample) {
+          showDock("fb", `<div class="fb-h">Сравни с примерами</div><div class="fb-why">Так можно ответить (это не все варианты):</div>${exHTML(ex.ex)}
+            <div class="two"><button class="btn ghost" id="no">Не так</button><button class="btn" id="yes">У меня тоже верно</button></div>`);
+          $("#yes").onclick = () => { grade(true, null, null, hinted, true); next(); };
+          $("#no").onclick = () => { grade(false, null, null, hinted, true); next(); };
+          return;
+        }
+        showDock("fb", `<div class="fb-h" id="fbh">Claude смотрит на картинку…</div><div class="ai" id="ai" hidden></div>
+          <details class="ai-e"><summary>Примеры верных ответов</summary><div>${exHTML(ex.ex)}</div></details>
+          <div class="two"><button class="btn ghost" id="mine">Мой вариант верный</button><button class="btn" id="nx">Дальше<span class="kbd">Enter</span></button></div>`);
+        $("#nx").onclick = () => { grade(false, null, null, false, true); next(); };
+        $("#mine").onclick = () => { grade(true, null, null, hinted, true); next(); };
+        aiJudge(ex, [{ task: ex.prompt, book: ex.ex, mine: v, voice: !!lastAlts, wrong: true }], hinted, null, ok => {
+          const hh = $("#fbh"), d = $("#dock"); if (!hh || !d) return;
+          d.className = "dock fb " + (ok ? "ok" : "bad"); hh.innerHTML = ok ? `Верно ✓ ${sayBtn(v)}` : "Не совсем";
+          if (ok) { const nx = $("#nx"); if (nx) nx.onclick = () => { grade(true, null, null, hinted, true); next(); }; const mn = $("#mine"); if (mn) mn.remove(); }
+        });
+      };
+      const checkAll = async () => {
+        const txt = inp.value.trim(); R.given = txt;
+        const modelCard = `<div class="card model"><h3>Образец</h3>${ex.model.map(m => exLine(m)).join("")}</div>`;
+        if (!sample) { res.insertAdjacentHTML("beforeend", modelCard); return doneDock(); }
+        const out = document.createElement("div"); out.className = "msg ai"; out.textContent = "Claude смотрит на картинку и читает…"; res.prepend(out);
+        showDock("", `<button class="btn" disabled>Claude проверяет…</button>`);
+        try {
+          const { text } = await sample([{ role: "user", content: hwRules() + "\n\nЗадание: описать картинку — " + ex.scene + "\nЧто ПРАВДА на картинке (полный список фактов):\n" + ex.facts.join("\n") +
+            "\nКроме ошибок языка проверь, правда ли каждое её утверждение по картинке. Если что-то не так по картинке — отдельной строкой «По картинке: …» (как на самом деле). Пункт 2 (план) пропусти." +
+            (lastAlts ? "\nЭто расшифровка УСТНОЙ речи: не придирайся к пунктуации, заглавным буквам и значкам над буквами." : "") + `\n\nЕё текст: «${txt}»` }],
+            { cache: false, onText: ({ text }) => { out.innerHTML = fmt(text); } });
+          out.innerHTML = fmtChecked(text);
+        } catch (e) {
+          out.innerHTML = `<span class="muted">${esc(e && e.code === "rate_limited" ? "Слишком много проверок подряд — попробуй чуть позже." : "Не получилось проверить. Сравни с образцом ниже.")}</span>`;
+        }
+        res.insertAdjacentHTML("beforeend", modelCard); doneDock();
+      };
+      const chk = checkDock(() => {
+        if (!inp.value.trim() || inp.disabled) return;
+        stopMic(); inp.disabled = true; w.querySelectorAll(".tools button, .pl-chip").forEach(b => b.disabled = true);
+        long ? checkAll() : checkOne();
+      });
+      const sync = () => { chk.disabled = !inp.value.trim(); lastAlts = null; };
+      inp.oninput = sync;
+      claudeSample().then(sm => { sample = sm; });
+      w.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
+        const p = inp.selectionStart ?? inp.value.length; inp.value = inp.value.slice(0, p) + b.dataset.c + inp.value.slice(inp.selectionEnd ?? p);
+        inp.focus(); inp.setSelectionRange(p + 1, p + 1); sync();
+      });
+      const mic = w.querySelector("#pmic");
+      if (mic) mic.onclick = () => {
+        if (curRec) return stopMic(true);
+        if (hasTTS) speechSynthesis.cancel();
+        const base = long ? inp.value.trim() : "";
+        mic.classList.add("on"); mic.lastChild.textContent = "Стоп — закончила";
+        listenFr(t => { inp.value = (base ? base + " " : "") + t; chk.disabled = !inp.value.trim(); },
+          alts => { mic.classList.remove("on"); mic.lastChild.textContent = long ? "Сказать ещё" : "Сказать заново";
+            if (alts && alts.length) { inp.value = (base ? base + " " : "") + alts[0]; sync(); lastAlts = long ? [] : alts; } },
+          err => { mic.classList.remove("on"); mic.remove(); res.insertAdjacentHTML("afterbegin", `<p class="muted">${esc(err)} Пиши текстом.</p>`); }, long ? { long: true } : {});
+      };
+      if (!long && !matchMedia("(pointer: coarse)").matches) inp.focus();
     },
 
     open(ex, w) {
@@ -5868,6 +5982,184 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     window.scrollTo(0, 0);
   }
 
+  // ================================================================
+  //  ПО КАРТИНКЕ (урок 8): план квартиры и дом в разрезе
+  //  Комнаты нарисованы значками, названия — только по «Подсказке».
+  // ================================================================
+  const RM = {
+    salon: { w: "salon", a: "le", g: "m", ru: "гостиная" },
+    cuisine: { w: "cuisine", a: "la", g: "f", ru: "кухня" },
+    chambre: { w: "chambre", a: "la", g: "f", ru: "спальня" },
+    sdb: { w: "salle de bain", a: "la", g: "f", ru: "ванная" },
+    wc: { w: "toilettes", a: "les", g: "f", pl: true, ru: "туалет" },
+    dressing: { w: "dressing", a: "le", g: "m", ru: "гардеробная" },
+    balcon: { w: "balcon", a: "le", g: "m", ru: "балкон" },
+    entree: { w: "entrée", a: "l'", g: "f", ru: "вход, прихожая" },
+    couloir: { w: "couloir", a: "le", g: "m", ru: "коридор" }
+  };
+  const rDef = k => { const r = RM[k]; return r.a === "l'" ? "l'" + r.w : r.a + " " + r.w; };
+  const rDe = k => { const r = RM[k]; return r.a === "le" ? "du " + r.w : r.a === "les" ? "des " + r.w : "de " + rDef(k); };
+  const rUn = k => { const r = RM[k]; return r.pl ? "des " + r.w : (r.g === "m" ? "un " : "une ") + r.w; };
+  const rEst = k => RM[k].pl ? "sont" : "est";
+  const rTr = k => RM[k].pl ? "se trouvent" : "se trouve";
+  const rPro = k => RM[k].pl ? "elles sont" : RM[k].g === "m" ? "il est" : "elle est";
+  const cap1 = s => s[0].toUpperCase() + s.slice(1);
+  const factFr = f => `${cap1(rDef(f.k))} ${rEst(f.k)} ${f.p}.`;
+  // все способы сказать один факт
+  function factForms(f, noPro) {
+    const k = f.k, p = f.p, P = cap1(p), out = [
+      `${cap1(rDef(k))} ${rEst(k)} ${p}.`, `${cap1(rDef(k))} ${rTr(k)} ${p}.`,
+      `${P}, il y a ${rDef(k)}.`, `${P}, il y a ${rUn(k)}.`, `${P}, c'est ${rDef(k)}.`,
+      `Il y a ${rUn(k)} ${p}.`, `Il y a ${rDef(k)} ${p}.`];
+    if (!noPro) out.push(`${cap1(rPro(k))} ${p}.`, `${cap1(rPro(k).replace(/ (est|sont)$/, ""))} ${RM[k].pl ? "se trouvent" : "se trouve"} ${p}.`);
+    return out;
+  }
+
+  // ---------- рисунки ----------
+  const PL_INK = 'stroke="#17171c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
+  const ICO = {
+    chambre: `<rect x="-14" y="-19" width="28" height="38" rx="4" fill="#a9c4ff" ${PL_INK}/><rect x="-10" y="-15" width="20" height="9" rx="3" fill="#fff" ${PL_INK}/><path d="M-14,-1 H14" fill="none" ${PL_INK}/>`,
+    salon: `<rect x="-18" y="-12" width="36" height="14" rx="4" fill="#ffb48c" ${PL_INK}/><rect x="-23" y="-6" width="9" height="18" rx="4" fill="#ffb48c" ${PL_INK}/><rect x="14" y="-6" width="9" height="18" rx="4" fill="#ffb48c" ${PL_INK}/><rect x="-14" y="2" width="28" height="9" rx="2" fill="#ffd2b8" ${PL_INK}/><path d="M-18,12 V16 M18,12 V16" fill="none" ${PL_INK}/>`,
+    cuisine: `<rect x="-16" y="-16" width="32" height="32" rx="4" fill="#e6e6ea" ${PL_INK}/>${[[-7, -7], [7, -7], [-7, 7], [7, 7]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.6" fill="#ff7a59" ${PL_INK}/>`).join("")}`,
+    sdb: `<rect x="-22" y="-12" width="44" height="24" rx="11" fill="#fff" ${PL_INK}/><rect x="-17" y="-7" width="34" height="14" rx="7" fill="#8fdcef" stroke="none"/><circle cx="15" cy="0" r="2.2" fill="#17171c"/>`,
+    wc: `<rect x="-10" y="-18" width="20" height="8" rx="2" fill="#fff" ${PL_INK}/><ellipse cx="0" cy="3" rx="9.5" ry="12" fill="#fff" ${PL_INK}/><ellipse cx="0" cy="4" rx="5" ry="7" fill="#8fdcef" stroke="none"/>`,
+    dressing: `<path d="M0,-6 V-10 a4,4 0 1 0 -4,-4" fill="none" ${PL_INK}/><path d="M0,-6 L-17,6 H17 Z" fill="#ffe37a" ${PL_INK}/><path d="M-10,9 V17 M0,9 V17 M10,9 V17" fill="none" ${PL_INK} stroke-width="3" stroke="#b27cf7"/>`
+  };
+  const plIco = (k, x, y, s) => `<g transform="translate(${x},${y}) scale(${s || 1})">${ICO[k] || ""}</g>`;
+  const plLbl = (t, x, y) => `<text class="pl-l" x="${x}" y="${y}" text-anchor="middle">${esc(t)}</text>`;
+  const PL_ROOM = "#fffdf7", PL_HALL = "#efece3", PL_HI = "#d8f77a";
+
+  // квартира: вход снизу, коридор посередине, слева и справа по две комнаты, в конце коридора — ещё одна
+  function flatMake() {
+    const end = pick(["salon", "salon", "chambre", "cuisine"]);
+    const rest = shuffle(["salon", "cuisine", "chambre", "sdb", pick(["wc", "dressing"])].filter(k => k !== end));
+    const L = { end, la: rest[0], lb: rest[1], ra: rest[2], rb: rest[3] };
+    L.bal = Math.random() < .5 ? (L.end === "salon" ? "top" : L.la === "salon" || L.lb === "salon" ? "left" : "right") : null;
+    return L;
+  }
+  function flatFacts(L) {
+    const F = [], add = (k, p) => F.push({ k, p });
+    const { la, lb, ra, rb, end } = L;
+    [[la, ra], [lb, rb]].forEach(([l, r]) => { add(l, "en face " + rDe(r)); add(r, "en face " + rDe(l)); add(l, "à gauche " + rDe(r)); add(r, "à droite " + rDe(l)); });
+    [[la, lb], [ra, rb], [lb, end], [rb, end]].forEach(([a, b]) => { add(a, "à côté " + rDe(b)); add(b, "à côté " + rDe(a)); add(a, "près " + rDe(b)); add(b, "près " + rDe(a)); });
+    add(end, "au bout du couloir"); add(end, "au fond du couloir"); add(end, "en face de l'entrée"); add(end, "au fond");
+    [la, ra].forEach(k => { add(k, "près de l'entrée"); add(k, "à côté de l'entrée"); });
+    add(la, "à gauche de l'entrée"); add(ra, "à droite de l'entrée"); add(la, "en entrant, à gauche"); add(ra, "en entrant, à droite");
+    [la, lb].forEach(k => add(k, "à gauche du couloir")); [ra, rb].forEach(k => add(k, "à droite du couloir"));
+    add(lb, `entre ${rDef(la)} et ${rDef(end)}`); add(lb, `entre ${rDef(end)} et ${rDef(la)}`); add(rb, `entre ${rDef(ra)} et ${rDef(end)}`); add(rb, `entre ${rDef(end)} et ${rDef(ra)}`);
+    add("couloir", `entre ${rDef(la)} et ${rDef(ra)}`); add("couloir", `entre ${rDef(lb)} et ${rDef(rb)}`);
+    if (L.bal) {
+      add("balcon", "à côté du salon"); add("balcon", "près du salon"); add("salon", "à côté du balcon");
+      if (L.bal === "left") { add("balcon", "à gauche du salon"); add("salon", "à droite du balcon"); }
+      if (L.bal === "right") { add("balcon", "à droite du salon"); add("salon", "à gauche du balcon"); }
+      if (L.bal === "top") { add("balcon", "derrière le salon"); add("balcon", "au bout de l'appartement"); }
+    }
+    return F;
+  }
+  function flatSVG(L, hi) {
+    const X0 = 34, X1 = 286, CL = 128, CR = 192, YE = 30, YB = 100, YA = 170, Y1 = 240;
+    const room = (k, x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${hi && hi.includes(k) ? PL_HI : PL_ROOM}" stroke="#17171c" stroke-width="3"/>` +
+      plIco(k, x + w / 2, y + h / 2 - 7, .95) + plLbl(rDef(k), x + w / 2, y + h - 7);
+    const gapV = (x, y) => `<path d="M${x},${y - 11} V${y + 11}" stroke="${PL_HALL}" stroke-width="5"/>`;
+    let s = `<rect x="${CL}" y="${YB}" width="${CR - CL}" height="${Y1 - YB}" fill="${PL_HALL}" stroke="#17171c" stroke-width="3"/>`;
+    if (L.bal) {
+      const rail = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${hi && hi.includes("balcon") ? PL_HI : "#f4fbe9"}" stroke="#17171c" stroke-width="2" stroke-dasharray="5 3"/>` +
+        `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="5.5" fill="#5bbf5f" stroke="#17171c" stroke-width="1.6"/>`;
+      const sx = L.end === "salon" ? null : L.la === "salon" || L.ra === "salon" ? YA : YB;
+      if (L.bal === "top") s += rail(100, 6, 120, 24) + plLbl("le balcon", 160, 22);
+      else if (L.bal === "left") s += rail(8, sx + 6, 26, 58) + plLbl("le balcon", 21, sx - 3);
+      else s += rail(286, sx + 6, 26, 58) + plLbl("le balcon", 299, sx - 3);
+    }
+    s += room(L.end, X0, YE, X1 - X0, YB - YE) + room(L.lb, X0, YB, CL - X0, YA - YB) + room(L.la, X0, YA, CL - X0, Y1 - YA) + room(L.rb, CR, YB, X1 - CR, YA - YB) + room(L.ra, CR, YA, X1 - CR, Y1 - YA);
+    s += `<path d="M${CL},${YB} V${Y1} M${CR},${YB} V${Y1}" stroke="#17171c" stroke-width="3"/>`;
+    s += gapV(CL, (YB + YA) / 2) + gapV(CL, (YA + Y1) / 2) + gapV(CR, (YB + YA) / 2) + gapV(CR, (YA + Y1) / 2) + `<path d="M${CL + 14},${YB} H${CR - 14}" stroke="${PL_HALL}" stroke-width="5"/>`;
+    s += `<path d="M${CL + 12},${Y1} H${CR - 12}" stroke="${PL_HALL}" stroke-width="5"/>`;
+    s += `<path d="M160,${Y1 + 34} V${Y1 + 8} M151,${Y1 + 17} L160,${Y1 + 8} L169,${Y1 + 17}" fill="none" stroke="#7b5cf7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s += plLbl("le couloir", 160, (YB + Y1) / 2 + 4) + plLbl("l'entrée", 160, Y1 + 50);
+    return `<svg viewBox="0 0 320 300" role="img" aria-label="План квартиры">${s}</svg>`;
+  }
+
+  // дом в разрезе: rez-de-chaussée и premier étage, по две комнаты
+  function houseMake() {
+    const down = shuffle(Math.random() < .7 ? ["salon", "cuisine"] : [pick(["salon", "cuisine"]), "wc"]);
+    const up = shuffle(["chambre", pick(["sdb", "sdb", "dressing"])]);
+    return { dl: down[0], dr: down[1], ul: up[0], ur: up[1] };
+  }
+  function houseFacts(H) {
+    const F = [], add = (k, p) => F.push({ k, p });
+    [H.dl, H.dr].forEach(k => { add(k, "au rez-de-chaussée"); add(k, "en bas"); });
+    [H.ul, H.ur].forEach(k => { add(k, "au premier étage"); add(k, "en haut"); add(k, "à l'étage"); });
+    [[H.ul, H.dl], [H.ur, H.dr]].forEach(([u, d]) => { add(u, "au-dessus " + rDe(d)); add(d, "en dessous " + rDe(u)); add(d, "au-dessous " + rDe(u)); add(d, "sous " + rDef(u)); });
+    [[H.dl, H.dr], [H.ul, H.ur]].forEach(([l, r]) => { add(l, "à gauche " + rDe(r)); add(r, "à droite " + rDe(l)); add(l, "à côté " + rDe(r)); add(r, "à côté " + rDe(l)); add(l, "près " + rDe(r)); add(r, "près " + rDe(l)); });
+    return F;
+  }
+  function houseSVG(H, hi) {
+    const X0 = 44, XM = 164, X1 = 284, YU = 96, YD = 172, YG = 248;
+    const room = (k, x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${hi && hi.includes(k) ? PL_HI : PL_ROOM}" stroke="#17171c" stroke-width="3"/>` +
+      plIco(k, x + w / 2, y + h / 2 - 7, .95) + plLbl(rDef(k), x + w / 2, y + h - 7);
+    let s = `<path d="M30,${YU} L164,24 L298,${YU} Z" fill="#ff8f6b" stroke="#17171c" stroke-width="3" stroke-linejoin="round"/>`;
+    s += room(H.ul, X0, YU, XM - X0, YD - YU) + room(H.ur, XM, YU, X1 - XM, YD - YU) + room(H.dl, X0, YD, XM - X0, YG - YD) + room(H.dr, XM, YD, X1 - XM, YG - YD);
+    s += `<path d="M8,${YG} H312" stroke="#5bbf5f" stroke-width="5" stroke-linecap="round"/>`;
+    s += `<text class="pl-l" x="6" y="${(YU + YD) / 2 + 4}">1<tspan dy="-5" font-size="8">er</tspan></text><text class="pl-l" x="4" y="${(YD + YG) / 2 + 4}" font-size="10">RDC</text>`;
+    return `<svg viewBox="0 0 320 262" role="img" aria-label="Дом в разрезе">${s}</svg>`;
+  }
+
+  // ---------- задания ----------
+  const PL_FLAT = "план квартиры, вид сверху. Вход внизу (стрелка), от него вверх идёт коридор; слева и справа от коридора по две комнаты, в конце коридора — ещё одна. «Слева/справа» — как на картинке (и как идёшь от входа).";
+  const PL_HOUSE = "дом в разрезе, два этажа: внизу rez-de-chaussée, наверху premier étage. «Слева/справа» — как на картинке.";
+  const PL_CONS = {
+    flat: ["à gauche de", "à droite de", "en face de", "à côté de", "près de", "au bout du couloir", "entre … et …", "en entrant, à gauche", "il y a", "se trouve"],
+    house: ["au rez-de-chaussée", "au premier étage", "au-dessus de", "en dessous de", "à gauche de", "à droite de", "à côté de", "il y a", "se trouve"]
+  };
+  function planHelp(rooms, kind) {
+    return { rooms: rooms.map(k => [rDef(k), RM[k].ru]), cons: PL_CONS[kind] };
+  }
+  function planEx(base, kind, L, F, q) {
+    const svg = kind === "flat" ? flatSVG(L, q.hi) : houseSVG(L, q.hi);
+    return { type: "plan", kind: q.kind || "По картинке", ask: q.ask, pic: svg, prompt: q.prompt, ru: q.ru, mode: q.mode, answers: q.answers, ex: q.ex, model: q.model,
+      facts: F.filter(f => !/^(au fond$|en entrant|sous |au-dessous|près )/.test(f.p)).map(factFr), scene: kind === "flat" ? PL_FLAT : PL_HOUSE, help: base.help, explain: "" };
+  }
+  const qWhere = (F, k) => ({ prompt: `Où ${RM[k].pl ? "sont" : "est"} ${rDef(k)} ?`, ru: `Где ${RM[k].ru}? Ответь фразой.`, hi: [k],
+    answers: F.filter(f => f.k === k).flatMap(f => factForms(f)), ex: F.filter(f => f.k === k && !/^(au fond|en entrant|près |sous |au-dessous|à l'étage|en (haut|bas))/.test(f.p)).map(factFr) });
+  const qWhat = (F, p, ru, hi) => { const fs = F.filter(f => f.p === p); return { prompt: `Qu'est-ce qu'il y a ${p} ?`, ru, hi,
+    answers: fs.flatMap(f => factForms(f, true).concat([`Il y a ${rDef(f.k)}.`, `Il y a ${rUn(f.k)}.`, `C'est ${rDef(f.k)}.`])),
+    ex: fs.map(f => `${cap1(p)}, il y a ${rDef(f.k)}.`) }; };
+
+  function planSet() {
+    const out = [];
+    // квартира
+    const L = flatMake(), F = flatFacts(L), rooms = [L.la, L.lb, L.ra, L.rb, L.end];
+    const fb = { help: planHelp(rooms.concat(L.bal ? ["balcon"] : [], ["couloir", "entree"]), "flat") };
+    const fq = q => out.push(planEx(fb, "flat", L, F, q));
+    const side = shuffle([L.la, L.lb, L.ra, L.rb]);
+    fq({ ...qWhere(F, side[0]), ask: "Посмотри на план и скажи, где эта комната" });
+    const [l, r] = pick([[L.la, L.ra], [L.lb, L.rb]]); const ref = pick([l, r]), opp = ref === l ? r : l;
+    fq({ ...qWhat(F, "en face " + rDe(ref), `Что напротив: ${RM[ref].ru}?`, [ref]), ask: "Что находится напротив?" });
+    fq({ ...qWhat(F, "au bout du couloir", "Что в конце коридора?", []), ask: "Что в конце коридора?" });
+    fq({ ...qWhere(F, side[1] === opp ? side[2] : side[1]), ask: "Скажи, где эта комната — любой конструкцией" });
+    const rl = pick([["à gauche", L.ra, "слева от"], ["à droite", L.la, "справа от"], ["à gauche", L.rb, "слева от"], ["à droite", L.lb, "справа от"]]);
+    fq({ ...qWhat(F, rl[0] + " " + rDe(rl[1]), `Что ${rl[2]}: ${RM[rl[1]].ru}?`, [rl[1]]), ask: "Слева или справа?" });
+    if (L.bal) fq({ ...qWhere(F, "balcon"), ask: "А где балкон?" });
+    const model = [`En entrant, à gauche, il y a ${rUn(L.la)}, et à droite, il y a ${rUn(L.ra)}.`, `${cap1(rDef(L.lb))} ${rEst(L.lb)} à côté ${rDe(L.la)}.`,
+      `En face ${rDe(L.lb)}, il y a ${rUn(L.rb)}.`, `${cap1(rDef(L.end))} ${rEst(L.end)} au bout du couloir.`].concat(L.bal ? ["Le balcon est à côté du salon."] : []);
+    fq({ kind: "Опиши план", mode: "all", ask: "Опиши квартиру: 4–5 фраз, разные конструкции", prompt: "Décris l'appartement.", ru: "Что где находится? Голосом или текстом.", hi: [], model });
+    // дом
+    const H = houseMake(), G = houseFacts(H);
+    const hb = { help: planHelp([H.dl, H.dr, H.ul, H.ur], "house") };
+    const hq = q => out.push(planEx(hb, "house", H, G, q));
+    const up = pick([H.ul, H.ur]);
+    hq({ ...qWhere(G, up), ask: "Где эта комната? Этаж и соседи" });
+    const d = pick([H.dl, H.dr]);
+    hq({ ...qWhat(G, "au-dessus " + rDe(d), `Что над: ${RM[d].ru}?`, [d]), ask: "Что наверху, над этой комнатой?" });
+    const u2 = d === H.dl ? H.ur : H.ul;
+    hq({ ...qWhat(G, "en dessous " + rDe(u2), `Что под: ${RM[u2].ru}?`, [u2]), ask: "Что внизу, под этой комнатой?" });
+    return out;
+  }
+  const PLAN_N = 8;
+  function runPlan(n) {
+    startSession(planSet(), { title: "Опиши по картинке", plan: n, sec: { a: "#ff8f6b", b: "var(--lime)", seed: 808 }, back: () => lessonHub(n), again: () => runPlan(n) });
+  }
+
   function lessonHub(n) {
     const L = HWN[n]; if (!L) return home();
     const sc = { ...hwSec(n), n }, rec = hwRec(n), done = hwDone(n), nx = hwNext(n), all = done === HWSTEPS.length;
@@ -5883,6 +6175,8 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     const gn = genList(n).length;
     h += `<button class="item" id="aiHub"><span class="thumb" style="--a:var(--violet)">${art("var(--lime)", 404, 1, 80, 80)}<span class="ic">${ICON.chat}</span></span>
       <span><span class="tt">Новое от Claude<span class="fr st-fr">Nouveau</span></span><div class="dd">Новые диалоги и тексты на этом уроке + слова прошлых уроков<span class="tmin">≈ 10 мин</span></div>${gn ? `<span class="lvl l1">Придумано: ${gn}</span>` : `<span class="lvl l2">Дополнительно</span>`}</span></button>`;
+    if (n === PLAN_N) h += `<button class="item" id="planHub"><span class="thumb" style="--a:#ff8f6b">${art("var(--lime)", 808, 1, 80, 80)}<span class="ic">${ICON.house}</span></span>
+      <span><span class="tt">Опиши по картинке<span class="fr st-fr">Le plan</span></span><div class="dd">План квартиры и дом: где какая комната — голосом или текстом, подсказка по кнопке<span class="tmin">≈ 10 мин</span></div>${S.best["plan" + n] != null ? `<span class="lvl l1">Лучший: ${Math.round(S.best["plan" + n] * 100)}%</span>` : `<span class="lvl l2">Дополнительно</span>`}</span></button>`;
     const errsL = errList().filter(e => e.n === n);
     const manual = HWSTEPS.some(s => rec[s.id] && rec[s.id].manual);
     h += all ? (manual ? `<button class="linkbtn" id="unmark">Снять отметку «засчитано»</button>` : "") : `<button class="linkbtn" id="mark">Уже прошла этот урок — засчитать</button>`;
@@ -5892,6 +6186,7 @@ details.verb[open] .body { animation: rise .3s cubic-bezier(.2,.8,.2,1); }
     $("#bk").onclick = home;
     $app.querySelectorAll("[data-step]").forEach(b => b.onclick = () => b.dataset.step === "mix" ? runHwMix(n) : runHwStep(n, b.dataset.step));
     $("#aiHub").onclick = () => aiHub(n);
+    const ph = $("#planHub"); if (ph) ph.onclick = () => runPlan(n);
     const le = $("#lerr"); if (le) le.onclick = () => errIntro(!errOld().length);
     const mk = $("#mark"), um = $("#unmark");
     if (mk) mk.onclick = () => {
